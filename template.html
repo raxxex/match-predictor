@@ -291,6 +291,25 @@ td.r,th.r{text-align:right}
 .stop .barw div{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--sky),var(--violet))}
 .stop .v{text-align:right;font-family:'Geist Mono',monospace}
 .stop .v small{display:block;color:var(--mute);font-size:11px;font-family:Geist,sans-serif}
+
+/* compounding challenge */
+.ch-path{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--mute);margin-top:8px}
+.ch-path b{color:var(--text);font-weight:600}.ch-path b.done{color:var(--lime)}.ch-path i{font-style:normal;opacity:.5}
+.rung.next .node{background:var(--lime);color:var(--lime-ink);border-color:var(--lime);box-shadow:0 0 0 5px rgba(200,245,96,.15)}
+.rung.next .rung-card{border-color:rgba(200,245,96,.45)}
+.rung.later{opacity:.8}
+.ch-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.win{background:rgba(200,245,96,.14);border-color:rgba(200,245,96,.45);color:var(--lime)}
+.btn.lose{background:rgba(255,122,138,.1);border-color:rgba(255,122,138,.4);color:var(--rose)}
+.ch-prog{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ch-bar{height:8px;border-radius:9px;background:var(--stroke);overflow:hidden;margin-top:10px}
+.ch-bar div{height:100%;background:linear-gradient(90deg,var(--lime),var(--sky))}
+details.sim summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+details.sim summary::-webkit-details-marker{display:none}
+details.sim summary::before{content:"›";font-size:20px;transition:transform .2s;color:var(--mute)}
+details.sim[open] summary::before{transform:rotate(90deg)}
+.ch-leg{display:flex;align-items:center;gap:10px;min-width:0}
+.ch-leg .crests{display:flex;flex:none}.ch-leg .crests .crest+.crest{margin-left:-7px}
 </style>
 </head>
 <body>
@@ -362,10 +381,20 @@ td.r,th.r{text-align:right}
     <div id="lres"></div>
   </section>
   <section id="v-compound" class="hide">
-    <div class="panel">
-      <h2>Compounding simulator</h2>
-      <p class="sub" style="margin-top:-6px">Plays your plan out thousands of times with random results at the win rate your odds and edge imply, then shows how often it reaches the target and how often it goes broke.</p>
-      <div class="cgrid">
+    <div class="tp-hero"><div><h2>Compounding</h2><p class="sub" style="margin:0">One bet at a time, everything rolled into the next, until you hit the target.</p></div></div>
+    <div class="tp-filters">
+      <div class="steppers">
+        <div class="stp-box"><span>Start ($)</span><div class="stepper"><button type="button" data-for="chS" data-d="-1" aria-label="Decrease">−</button><input type="number" id="chS" value="200" min="10" max="100000" step="50" inputmode="decimal"><button type="button" data-for="chS" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="stp-box"><span>Target ($)</span><div class="stepper"><button type="button" data-for="chT" data-d="-1" aria-label="Decrease">−</button><input type="number" id="chT" value="10000" min="100" max="10000000" step="1000" inputmode="decimal"><button type="button" data-for="chT" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="stp-box"><span>Odds per bet</span><div class="stepper"><button type="button" data-for="chO" data-d="-1" aria-label="Decrease">−</button><input type="number" id="chO" value="2.0" min="1.3" max="5" step="0.1" inputmode="decimal"><button type="button" data-for="chO" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="stp-box"><span>Picks per bet</span><div class="stepper"><button type="button" data-for="chL" data-d="-1" aria-label="Decrease">−</button><input type="number" id="chL" value="2" min="1" max="2" step="1" inputmode="decimal"><button type="button" data-for="chL" data-d="1" aria-label="Increase">+</button></div></div>
+      </div>
+      <div class="tp-line"><span class="tp-lab">Games</span><div class="seg" id="chCompSeg"></div></div>
+      <div class="tp-line"><span class="tp-lab">Within</span><div class="seg" id="chDaysSeg"></div></div>
+    </div>
+    <div id="chOut"></div>
+    <details class="lad-card sim" style="margin-top:16px"><summary><b>What-if simulator</b><span class="sub"> · play any staking plan out 3,000 times</span></summary>
+      <div style="margin-top:12px"><div class="cgrid">
         <label>Start ($)<input type="number" id="cs" value="200" min="1"></label>
         <label>Target ($)<input type="number" id="ct" value="100000" min="2"></label>
         <label>Odds per bet<input type="number" id="co" value="1.50" step="0.05" min="1.05"></label>
@@ -379,6 +408,7 @@ td.r,th.r{text-align:right}
       <div class="row" style="margin-top:12px"><button class="btn pri" id="crun">Run 3,000 simulations</button><span class="sub" id="cinfo"></span></div>
       <div id="cres" style="margin-top:14px"></div>
     </div>
+    </details>
   </section>
   <section id="v-record" class="hide">
     <div class="panel">
@@ -412,7 +442,7 @@ td.r,th.r{text-align:right}
 </nav>
 <div class="more" id="moreMenu">
   <button data-v="custom"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/></svg><span>Any match<small>Pick any two teams</small></span></button>
-  <button data-v="compound"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Compounding<small>Simulate growing a bankroll</small></span></button>
+  <button data-v="compound"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Compounding<small>$200 → $10k, one bet at a time</small></span></button>
   <button data-v="record"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Track record<small>How accurate the model has been</small></span></button>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -747,6 +777,81 @@ function buildLadderView(){
 }
 document.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>{const inp=document.getElementById(b.dataset.for),st=+inp.step||1,mn=+inp.min,mx=+inp.max;
   let v=(+inp.value||0)+(+b.dataset.d)*st; if(inp.id==='lt'&&v>=20)v=(+inp.value||0)+(+b.dataset.d)*5; v=Math.min(mx,Math.max(mn,v)); inp.value=+v.toFixed(2); inp.dispatchEvent(new Event('change'))});
+
+// ----- compounding challenge -----
+let chOpt={comp:'all',days:7}, chOdds={};
+let chProg=null; try{chProg=JSON.parse(localStorage.getItem('mp_chal')||'null')}catch(e){}
+const saveCh=()=>{try{localStorage.setItem('mp_chal',JSON.stringify(chProg))}catch(e){}};
+function chLegOdds(l){const v=parseFloat(chOdds[l.key]);return v>1?v:l.est}
+function chPlan(){
+  const S=+chS.value,T=+chT.value,O=Math.max(1.05,+chO.value),L=+chL.value;
+  const bank=chProg?chProg.bank:S, done=chProg?chProg.history.filter(h=>h.won).length:0;
+  const need=Math.max(0,Math.ceil(Math.log(T/bank)/Math.log(O)-1e-9));
+  const now=Date.now(), until=now+chOpt.days*864e5;
+  const pool=[];DATA.comps.filter(c=>c.id!=='intl'&&(chOpt.comp==='all'||(chOpt.comp==='europe')===(c.id==='ucl'||c.id==='uel'))).forEach(c=>c.fixtures.forEach((f,i)=>{const ko=kickoff(f);if(ko>now+10*6e4&&ko<until)pool.push({c,f,i,id:c.id+'#'+i,ko})}));
+  pool.sort((a,b)=>a.ko-b.ko);
+  const cands=new Map();
+  pool.forEach(x=>{const q=full(x.f.p);const list=PICKABLE.filter(k=>q[k]>=0.3&&q[k]<=0.93).map(k=>({key:x.id+'|'+k,k,p:q[k],est:Math.max(1.01,+(1/(q[k]*(1+MARGIN))).toFixed(2)),x}));if(list.length)cands.set(x.id,list)});
+  const steps=[];let ready=-Infinity;const used=new Set();
+  while(steps.length<need){
+    const avail=pool.filter(x=>x.ko>=ready&&!used.has(x.id)&&cands.has(x.id)); if(!avail.length)break;
+    let best=null;
+    for(const span of [3,6,12,24,72]){
+      const C=avail.filter(x=>x.ko<=avail[0].ko+span*3600e3).flatMap(x=>cands.get(x.id));
+      const consider=combo=>{if(combo.length>1&&combo[0].x.id===combo[1].x.id)return;const o=combo.reduce((a,l)=>a*chLegOdds(l),1);if(o<O||o>O*1.35)return;
+        const p=combo.reduce((a,l)=>a*l.p,1);if(!best||p>best.p+1e-9||(Math.abs(p-best.p)<1e-9&&o<best.o))best={legs:combo,p,o}};
+      for(let i=0;i<C.length;i++){consider([C[i]]);if(L<2)continue;for(let j=i+1;j<C.length;j++)consider([C[i],C[j]])}
+      if(best)break;}
+    if(!best)break;
+    best.legs.forEach(l=>used.add(l.x.id)); best.start=Math.min(...best.legs.map(l=>l.x.ko)); best.end=Math.max(...best.legs.map(l=>l.x.ko))+115*6e4; ready=best.end; steps.push(best);
+  }
+  return {S,T,O,L,bank,need,done,steps};
+}
+function chLegHTML(l){return `<div class="ch-leg"><span class="crests">${crest(l.x.f.home,'sm')}${crest(l.x.f.away,'sm')}</span>
+  <div class="rung-main"><div class="tp-pick">${esc(labelFor(l.k,l.x.f))}</div><div class="meta">${esc(short(l.x.f.home))} v ${esc(short(l.x.f.away))} · ${esc(l.x.c.name)} · ${fmtKo(l.x.ko)}</div></div>
+  <div class="oddsin"><label>Your odds</label><input type="number" step="0.01" min="1.01" inputmode="decimal" class="chodds" data-key="${esc(l.key)}" value="${chOdds[l.key]||''}" placeholder="${l.est.toFixed(2)}"></div></div>`}
+function renderChallenge(){
+  const seg=(el,opts,cur,set)=>{el.innerHTML=opts.map(([v,l])=>`<button class="${String(v)===String(cur)?'on':''}" data-v="${v}">${l}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);renderChallenge()})};
+  seg(document.getElementById('chCompSeg'),[['all','All'],['europe','Europe'],['leagues','Leagues']],chOpt.comp,v=>chOpt.comp=v);
+  seg(document.getElementById('chDaysSeg'),[[3,'3 days'],[7,'7 days'],[14,'14 days']],chOpt.days,v=>chOpt.days=+v);
+  const P=chPlan(), out=document.getElementById('chOut');
+  // bankroll path
+  const path=[];let b=P.S;const total=(chProg?chProg.history.filter(h=>h.won).length:0)+P.need;
+  for(let i=0;i<=total&&i<14;i++){path.push(`<b class="${i<=P.done?'done':''}">${fmtMoney(b)}</b>`);b*=P.O}
+  const pAll=P.steps.length===P.need?P.steps.reduce((a,s)=>a*s.p,1):null;
+  const coin=Math.pow(1/(P.O*(1+MARGIN)),P.need);
+  let html='';
+  if(chProg){const pctDone=Math.min(100,Math.log(P.bank/P.S)/Math.log(P.T/P.S)*100);
+    html+=`<div class="lad-card" style="margin-bottom:12px"><div class="ch-prog"><div><div class="k">Run in progress</div><div class="lad-pay">Bankroll <b>${fmtMoney(P.bank)}</b> · ${P.done} won · ${P.need} to go</div></div><button class="btn sm" id="chReset">Start over</button></div><div class="ch-bar"><div style="width:${pctDone.toFixed(1)}%"></div></div></div>`}
+  if(P.need===0){html+=`<div class="lad-card lad-hero"><div class="k">Target reached</div><div class="lad-big">${fmtMoney(P.bank)}</div><div class="lad-pay">You turned <b>${fmtMoney(P.S)}</b> into ${fmtMoney(P.bank)}. Bank it.</div></div>`;out.innerHTML=html;bindCh();return}
+  html+=`<div class="lad-sum">
+    <div class="lad-card lad-hero"><div class="k">${P.need} wins in a row at ${P.O.toFixed(2)}</div><div class="lad-big">${fmtMoney(P.bank)} → ${fmtMoney(P.bank*(P.steps.length===P.need?P.steps.reduce((a,s)=>a*s.o,1):Math.pow(P.O,P.need)))}</div>
+      <div class="ch-path">${path.join('<i>→</i>')}</div></div>
+    <div class="lad-card lad-chance">${bigRing(pAll!=null?pAll:coin)}<div class="meta">${pAll!=null?'chance this plan':'chance at fair odds'}<br>≈ 1 in ${Math.max(1,Math.round(1/(pAll!=null?pAll:coin)))}</div></div>
+    <div class="lad-card lad-ev"><span class="pill ${pAll!=null&&pAll*P.steps.reduce((a,s)=>a*s.o,1)>=1?'pos':'neg'}">${pAll!=null?`Each run is worth ${fmtMoney(pAll*P.bank*P.steps.reduce((a,s)=>a*s.o,1))} on average for ${fmtMoney(P.bank)}`:'Not enough games to plan every step'}</span>
+      <span class="meta">${pAll!=null?`About ${Math.round(1/pAll)} tries to succeed once, losing ${fmtMoney(P.bank)} each time it fails`:''}</span></div></div>`;
+  if(P.steps.length<P.need) html+=`<div class="note">Only ${P.steps.length} of ${P.need} bets fit in the next ${chOpt.days} days, because each bet has to finish before the next one starts. Widen the window or the competitions, or plan the rest next week.</div>`;
+  let bank=P.bank;
+  html+=`<div class="lad-track">${P.steps.map((s,n)=>{const before=bank;bank*=s.o;const isNext=n===0;
+    return `<div class="rung ${isNext?'next':'later'}" style="animation-delay:${n*40}ms"><div class="node">${P.done+n+1}</div><div class="rung-card">
+      <div class="step-head"><div><div class="tp-pick">${isNext?'Next bet · ':''}${fmtKo(s.start)}</div><div class="meta">${s.legs.length>1?'Double':'Single'} at <b class="mono" style="color:var(--text)">${s.o.toFixed(2)}</b> · model ${pct(s.p)} · settles ≈ ${new Date(s.end).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</div></div>
+        <div class="won"><span class="meta">${fmtMoney(before)} →</span><b>${fmtMoney(bank)}</b></div></div>
+      <div class="step-legs">${s.legs.map(chLegHTML).join('')}</div>
+      ${isNext?`<div class="ch-actions"><button class="btn sm" id="chSlip">Add to slip</button><button class="btn sm win" id="chWon">It won ✓</button><button class="btn sm lose" id="chLost">It lost ✗</button></div>`:''}
+    </div></div>`}).join('')}</div>
+    <p class="sub tp-foot">Odds of 2.0 mean roughly a coin flip, so no bet at that price is truly safe. Each step uses the most likely single or double the model can find at your odds, and later steps are re-planned after every result. Enter your bookmaker's real odds: if they're lower than shown, the step won't double your money.</p>`;
+  out.innerHTML=html; bindCh(P);
+}
+function bindCh(P){
+  const out=document.getElementById('chOut');
+  out.querySelectorAll('.chodds').forEach(inp=>inp.onchange=()=>{chOdds[inp.dataset.key]=inp.value;renderChallenge()});
+  const r=document.getElementById('chReset'); if(r)r.onclick=()=>{chProg=null;saveCh();renderChallenge()};
+  if(!P||!P.steps||!P.steps.length)return; const s=P.steps[0];
+  const sl=document.getElementById('chSlip'); if(sl)sl.onclick=()=>sendToSlip(s.legs);
+  const w=document.getElementById('chWon'); if(w)w.onclick=()=>{if(!chProg)chProg={bank:P.S,history:[]};chProg.bank=+(chProg.bank*s.o).toFixed(2);chProg.history.push({won:true,o:s.o,label:s.legs.map(l=>labelFor(l.k,l.x.f)).join(' + '),at:Date.now()});saveCh();renderChallenge();window.scrollTo({top:0,behavior:'smooth'})};
+  const l=document.getElementById('chLost'); if(l)l.onclick=()=>{const won=chProg?chProg.history.filter(h=>h.won).length:0;chProg=null;saveCh();renderChallenge();
+    document.getElementById('chOut').insertAdjacentHTML('afterbegin',`<div class="note">That run ended after ${won} win${won===1?'':'s'}. A fresh ${fmtMoney(+chS.value)} plan is below.</div>`)};
+}
 // ----- compounding simulator -----
 function runCompound(){
   const S=+cs.value,T=+ct.value,o=+co.value,bpd=Math.max(1,+cb.value),mode=cm.value,f=mode==='all'?1:(+cp.value/100),edge=+ce.value/100;
@@ -791,7 +896,7 @@ function render(){
   renderTabs();
   ['fixtures','finder','custom','ladder','compound','record'].forEach(v=>document.getElementById('v-'+v).classList.toggle('hide',v!==view));
   document.getElementById('tabs').classList.toggle('hide',!['fixtures','custom'].includes(view));
-  if(view==='fixtures')renderFixtures(); if(view==='finder')renderFinder(); if(view==='custom')renderCustom(); if(view==='record')renderRecord(); if(view==='ladder')buildLadderView(); if(view==='compound'&&!document.getElementById('cres').innerHTML)runCompound();
+  if(view==='fixtures')renderFixtures(); if(view==='finder')renderFinder(); if(view==='custom')renderCustom(); if(view==='record')renderRecord(); if(view==='ladder')buildLadderView(); if(view==='compound'){renderChallenge();if(!document.getElementById('cres').innerHTML)runCompound();}
   renderSlip();
 }
 (function(){const g=new Date(DATA.generated);const el=document.getElementById('gen');
@@ -830,6 +935,8 @@ document.getElementById('crun').onclick=()=>{document.getElementById('cinfo').te
 const lw=document.getElementById('lw'),ls=document.getElementById('ls'),lo=document.getElementById('lo'),ll=document.getElementById('ll'),ln=document.getElementById('ln'),lp=document.getElementById('lp');
 const lc=document.getElementById('lc'),lm=document.getElementById('lm'),lk=document.getElementById('lk'),lt=document.getElementById('lt');
 [lc,lm,lw,ls,lo,ll,ln,lp,lk,lt].forEach(el=>el.addEventListener('change',buildLadderView));
+const chS=document.getElementById('chS'),chT=document.getElementById('chT'),chO=document.getElementById('chO'),chL=document.getElementById('chL');
+[chS,chT,chO,chL].forEach(el=>el.addEventListener('change',()=>{if(chProg&&el===chS){chProg=null;saveCh()}renderChallenge()}));
 const startV=(location.hash||'').slice(1);
 if(['fixtures','finder','ladder','custom','compound','record'].includes(startV))setView(startV);else render();
 </script>
