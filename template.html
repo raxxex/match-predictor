@@ -242,6 +242,55 @@ td.r,th.r{text-align:right}
 .tp-empty{text-align:center;padding:40px 20px;color:var(--mute)}
 .tp-empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
 .btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+
+/* ladder */
+.steppers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+@media(max-width:480px){.steppers{grid-template-columns:1fr 1fr}}
+.stp-box{background:var(--glass2);border:1px solid var(--stroke);border-radius:14px;padding:8px 8px 6px}
+.stp-box>span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;margin:0 0 4px 4px}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--stroke2);background:transparent;color:var(--text);font-size:18px;cursor:pointer;line-height:1}
+.stepper button:active{transform:scale(.9)}
+.stepper input{flex:1;min-width:0;width:100%;text-align:center;border:0;background:transparent;font-family:'Geist Mono',monospace;font-size:17px;font-weight:600;padding:4px 0;min-height:34px;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stepper em{font-style:normal;color:var(--mute);margin-left:-6px;font-size:13px}
+.lad-sum{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-bottom:16px}
+.lad-card{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r);padding:16px;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow)}
+.lad-hero{background:linear-gradient(135deg,rgba(200,245,96,.16),rgba(92,200,255,.06) 60%,transparent),var(--glass)}
+.lad-card .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:600}
+.lad-big{font-family:'Geist Mono',monospace;font-size:40px;font-weight:700;letter-spacing:-.05em;line-height:1.05;margin:4px 0}
+.lad-pay{font-size:15px}.lad-pay b{font-family:'Geist Mono',monospace;font-size:18px;color:var(--lime)}
+.lad-chance{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.lad-chance .ring{width:84px;height:84px}.lad-chance .ring b{font-size:18px}
+.lad-ev{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:650;border:1px solid}
+.pill.neg{color:var(--rose);border-color:rgba(255,122,138,.35);background:rgba(255,122,138,.08)}
+.pill.pos{color:var(--lime);border-color:rgba(200,245,96,.35);background:rgba(200,245,96,.08)}
+.lad-track{position:relative;padding-left:44px}
+.lad-track::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:2px;border-radius:2px;background:linear-gradient(var(--lime),var(--sky),var(--violet))}
+.rung{position:relative;margin-bottom:10px;animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
+.node{position:absolute;left:-44px;top:14px;width:36px;height:36px;border-radius:12px;background:var(--bg2);border:2px solid var(--lime);display:grid;place-items:center;font-family:'Geist Mono',monospace;font-weight:700;font-size:14px;z-index:1}
+.rung-card{background:var(--glass);border:1px solid var(--stroke);border-radius:18px;padding:12px 14px;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.rung-top{display:flex;align-items:center;gap:10px}
+.rung-top .crests{display:flex;flex:none}.rung-top .crests .crest+.crest{margin-left:-7px}
+.rung-main{flex:1;min-width:0}
+.rung-main .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oddsin{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.oddsin label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600}
+.oddsin input{width:70px;min-height:36px;padding:5px 8px;text-align:center;font-family:'Geist Mono',monospace;border-radius:10px}
+.rung-bot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.rung-bot b{color:var(--text);font-family:'Geist Mono',monospace;font-size:14px}
+.alive{position:relative;height:6px;border-radius:9px;background:var(--stroke);margin-top:8px;overflow:hidden}
+.alive div{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,var(--lime),var(--sky));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.step-legs{margin-top:10px;border-top:1px solid var(--stroke);padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.step-legs>*,.rung-card,.rung-top{min-width:0}
+.step-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.step-head .won{text-align:right;flex:none;white-space:nowrap}.step-head>div:first-child{min-width:0}.step-head .won b{display:block;font-family:'Geist Mono',monospace;font-size:17px;color:var(--lime)}
+.stop{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--stroke);font-size:13px}
+.stop:last-child{border-bottom:0}
+.stop .barw{height:10px;border-radius:9px;background:var(--stroke);overflow:hidden}
+.stop .barw div{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--sky),var(--violet))}
+.stop .v{text-align:right;font-family:'Geist Mono',monospace}
+.stop .v small{display:block;color:var(--mute);font-size:11px;font-family:Geist,sans-serif}
 </style>
 </head>
 <body>
@@ -292,24 +341,25 @@ td.r,th.r{text-align:right}
 
 
   <section id="v-ladder" class="hide">
-    <div class="panel">
-      <h2>Ladder</h2>
-      <p class="sub" style="margin-top:-6px" id="ldesc"></p>
-      <div class="cgrid">
-        <label>Type<select id="lm"><option value="acca" selected>One slip (accumulator)</option><option value="steps">Rollover steps</option></select></label>
-        <label>Match week<select id="lw"></select></label>
-        <label>Competitions<select id="lc"><option value="all">All competitions</option><option value="europe">Champions League + Europa League</option><option value="leagues">Domestic leagues only</option></select></label>
-        <label class="acc">Matches on the slip<input type="number" id="lk" value="10" min="2" max="20"></label>
-        <label class="acc">Target total odds<input type="number" id="lt" value="10" step="0.5" min="1.5" max="500"></label>
-        <label>Starting stake ($)<input type="number" id="ls" value="20" min="1"></label>
-        <label class="stp">Target odds per step<input type="number" id="lo" value="1.60" step="0.05" min="1.2" max="4"></label>
-        <label class="stp">Max picks per step<select id="ll"><option>1</option><option selected>2</option><option>3</option></select></label>
-        <label class="stp">Max steps<input type="number" id="ln" value="8" min="2" max="15"></label>
-        <label>Lowest pick probability<input type="number" id="lp" value="60" min="40" max="90" step="5"></label>
+    <div class="tp-hero"><div><h2>Ladder</h2><p class="sub" id="ldesc" style="margin:0"></p></div></div>
+    <div class="tp-filters">
+      <div class="seg" id="lmSeg"></div>
+      <div class="tp-line"><span class="tp-lab">When</span><div class="chips nowrap" id="lwChips"></div></div>
+      <div class="tp-line"><span class="tp-lab">Games</span><div class="seg" id="lcSeg"></div></div>
+      <div class="steppers">
+        <div class="stp-box acc"><span>Matches</span><div class="stepper"><button type="button" data-for="lk" data-d="-1" aria-label="Decrease">−</button><input type="number" id="lk" value="10" min="2" max="20" step="1" inputmode="decimal"><button type="button" data-for="lk" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="stp-box acc"><span>Target odds</span><div class="stepper"><button type="button" data-for="lt" data-d="-1" aria-label="Decrease">−</button><input type="number" id="lt" value="10" min="1.5" max="500" step="0.5" inputmode="decimal"><button type="button" data-for="lt" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="stp-box stp"><span>Odds per step</span><div class="stepper"><button type="button" data-for="lo" data-d="-1" aria-label="Decrease">−</button><input type="number" id="lo" value="1.60" min="1.2" max="4" step="0.05" inputmode="decimal"><button type="button" data-for="lo" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="stp-box stp"><span>Picks per step</span><div class="stepper"><button type="button" data-for="ll" data-d="-1" aria-label="Decrease">−</button><input type="number" id="ll" value="2" min="1" max="3" step="1" inputmode="decimal"><button type="button" data-for="ll" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="stp-box stp"><span>Max steps</span><div class="stepper"><button type="button" data-for="ln" data-d="-1" aria-label="Decrease">−</button><input type="number" id="ln" value="8" min="2" max="15" step="1" inputmode="decimal"><button type="button" data-for="ln" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="stp-box "><span>Stake ($)</span><div class="stepper"><button type="button" data-for="ls" data-d="-1" aria-label="Decrease">−</button><input type="number" id="ls" value="20" min="1" max="100000" step="5" inputmode="decimal"><button type="button" data-for="ls" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="stp-box "><span>Min chance</span><div class="stepper"><button type="button" data-for="lp" data-d="-1" aria-label="Decrease">−</button><input type="number" id="lp" value="60" min="40" max="90" step="5" inputmode="decimal"><em>%</em><button type="button" data-for="lp" data-d="1" aria-label="Increase">+</button></div></div>
       </div>
-      <div class="note info" style="margin-top:12px">Bookmaker odds here are <b>estimates</b> (the model's fair odds minus a typical 6% margin). Type in the odds your bookmaker actually offers and the ladder recalculates. If a step's real odds come in lower, shorten the ladder or bank earlier.</div>
-      <div id="lres"></div>
+      <select id="lm" class="hide"><option value="acca" selected>acca</option><option value="steps">steps</option></select>
+      <select id="lw" class="hide"></select>
+      <select id="lc" class="hide"><option value="all">all</option><option value="europe">europe</option><option value="leagues">leagues</option></select>
     </div>
+    <div id="lres"></div>
   </section>
   <section id="v-compound" class="hide">
     <div class="panel">
@@ -596,6 +646,16 @@ function initLadder(){const sel=document.getElementById('lw');const keep=sel.val
     return `<option value="${w}">${a.toLocaleDateString(undefined,o)} – ${b.toLocaleDateString(undefined,o)}</option>`}).join('');
   if(keep==='next4'||wks.includes(keep))sel.value=keep;}
 function legOdds(l){const v=parseFloat(ladderOdds[l.key]);return v>1?v:l.est}
+function fmtMoney(v){return '$'+v.toLocaleString(undefined,{maximumFractionDigits:v<100?2:0})}
+function bigRing(p){const r=36,c=2*Math.PI*r,col=p>=.5?'var(--lime)':p>=.2?'var(--sky)':'var(--violet)';
+  return `<div class="ring" style="--c:${col}"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="${r}" style="stroke-width:7"/><circle class="fg" cx="42" cy="42" r="${r}" style="stroke-width:7" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-p)).toFixed(1)}"/></svg><b>${pct(p)}</b></div>`}
+function oddsInput(l){return `<div class="oddsin"><label>Your odds</label><input type="number" step="0.01" min="1.01" inputmode="decimal" data-key="${esc(l.key)}" value="${ladderOdds[l.key]||''}" placeholder="${l.est.toFixed(2)}"></div>`}
+function legRow(l){return `<div class="rung-top"><span class="crests">${crest(l.x.f.home,'sm')}${crest(l.x.f.away,'sm')}</span>
+  <div class="rung-main"><div class="tp-pick">${esc(labelFor(l.k,l.x.f))}</div><div class="meta">${esc(short(l.x.f.home))} v ${esc(short(l.x.f.away))} · ${esc(l.x.c.name)} · ${fmtKo(l.x.ko)}</div></div>${oddsInput(l)}</div>`}
+function bindLadderOdds(out){out.querySelectorAll('input[data-key]').forEach(inp=>inp.onchange=()=>{ladderOdds[inp.dataset.key]=inp.value;buildLadderView()})}
+function sendToSlip(legs){legs.forEach(l=>{const fxid=l.x.id;slip=slip.filter(s=>s.key.split('|')[0]!==fxid);
+  slip.push({key:l.key,k:l.k,p:l.p,title:short(l.x.f.home)+' v '+short(l.x.f.away),label:labelFor(l.k,l.x.f),odds:ladderOdds[l.key]||''})});saveSlip();renderSlip();setView('slip')}
+function evNote(ev){return ev<0?`At estimated bookmaker odds this loses ${Math.abs(ev*100).toFixed(0)}% of the stake on average, because every pick adds the bookmaker's margin. Enter your real odds to see which picks are worth keeping.`:'At these odds the model rates this as positive value. That holds only if its probabilities are right.'}
 function buildLadder(){
   initLadder();
   const wk=lw.value,stake=+ls.value,target=+lo.value,maxL=+ll.value,maxS=+ln.value,minP=+lp.value/100;
@@ -620,27 +680,24 @@ function buildLadder(){
     best.legs.forEach(l=>used.add(l.x.id)); best.end=Math.max(...best.legs.map(l=>l.x.ko))+115*60e3; ready=best.end; steps.push(best);
   }
   const out=document.getElementById('lres');
-  if(!steps.length){out.innerHTML='<div class="empty">No upcoming games fit these settings this weekend. Try lower target odds or a lower minimum probability.</div>';return}
-  let bank=stake,reach=1;const rows=[];
-  steps.forEach((s,n)=>{s.o=s.legs.reduce((a,l)=>a*legOdds(l),1);reach*=s.p;bank*=s.o;s.reach=reach;s.bank=bank});
+  if(!steps.length){out.innerHTML='<div class="tp-empty"><b>No ladder fits these settings</b>Try lower odds per step, a lower minimum chance, or a different time window.</div>';return}
+  let bank=stake,reach=1;
+  steps.forEach(s=>{s.o=s.legs.reduce((a,l)=>a*legOdds(l),1);reach*=s.p;bank*=s.o;s.reach=reach;s.bank=bank});
   const total=steps.reduce((a,s)=>a*s.o,1), pAll=steps[steps.length-1].reach, ev=pAll*total-1;
-  out.innerHTML=`<div class="kpis" style="margin-top:14px">
-     <div class="kpi"><div class="k">Steps found</div><div class="v mono">${steps.length}</div><div class="s">${steps.reduce((a,s)=>a+s.legs.length,0)} picks across ${new Set(steps.flatMap(s=>s.legs.map(l=>l.x.c.name))).size} leagues</div></div>
-     <div class="kpi"><div class="k">Total ladder odds</div><div class="v mono">${total.toFixed(2)}</div><div class="s">$${stake} → $${(stake*total).toLocaleString(undefined,{maximumFractionDigits:0})} if every step wins</div></div>
-     <div class="kpi"><div class="k">Chance to finish the ladder</div><div class="v mono ${pAll<0.2?'neg':''}">${pct(pAll)}</div><div class="s">model probability</div></div>
-     <div class="kpi"><div class="k">Expected return, full ladder</div><div class="v mono ${ev>=0?'pos':'neg'}">${(ev*100).toFixed(1)}%</div><div class="s">at the odds shown</div></div></div>
-   ${steps.map((s,n)=>`<div class="step"><div class="stephead"><div class="stepn">${n+1}</div>
-     <div><b>${fmtKo(Math.min(...s.legs.map(l=>l.x.ko)))}</b> <span class="sub">· settles ≈ ${fmtKo(s.end).split(', ').pop()}</span><div class="meta">Step odds <b class="mono">${s.o.toFixed(2)}</b> · wins ${pct(s.p)} · chance of getting here and winning <b class="mono">${pct(s.reach)}</b></div></div>
-     <div style="text-align:right"><div class="meta">Bankroll if won</div><b class="mono" style="font-size:16px">$${s.bank.toLocaleString(undefined,{maximumFractionDigits:2})}</b></div></div>
-     ${s.legs.map(l=>`<div class="lleg"><div><b>${esc(labelFor(l.k,l.x.f))}</b><div class="meta">${esc(short(l.x.f.home))} v ${esc(short(l.x.f.away))} · ${esc(l.x.c.name)} · ${fmtKo(l.x.ko)}</div></div>
-       <div class="mono" title="model probability">${pct(l.p)}</div><div class="meta mono" title="fair odds">fair ${fair(l.p)}</div>
-       <input type="number" step="0.01" min="1.01" data-key="${esc(l.key)}" value="${ladderOdds[l.key]||''}" placeholder="${l.est.toFixed(2)}" title="your bookmaker's odds"></div>`).join('')}</div>`).join('')}
-   <div class="sec" style="margin-top:16px">Where to stop: chance and payout at each step</div>
-   <table><thead><tr><th>Bank after step</th><th class="r">Chance you get there</th><th class="r">You'd have</th><th class="r">Expected value</th></tr></thead><tbody>
-   ${steps.map((s,n)=>`<tr><td>Step ${n+1}</td><td class="r mono">${pct(s.reach)}</td><td class="r mono">$${s.bank.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td class="r mono ${s.reach*s.bank>=stake?'pos':'neg'}">$${(s.reach*s.bank).toFixed(2)}</td></tr>`).join('')}
-   </tbody></table>
-   <div class="verdict note" style="margin-top:12px">Expected value is what each choice is worth on average for your $${stake}. ${ev<0?'At estimated bookmaker odds it drops with every step, because each step adds the bookmaker\'s margin. The ladder only pays off on average where the real odds beat the fair odds.':'At these odds the model rates the ladder as positive value. That holds only if its probabilities are right.'} Most ladders end at the first or second losing step, so only stake money you're comfortable losing.</div>`;
-  out.querySelectorAll('input[data-key]').forEach(inp=>inp.onchange=()=>{ladderOdds[inp.dataset.key]=inp.value;buildLadderView()});
+  out.innerHTML=`<div class="lad-sum">
+    <div class="lad-card lad-hero"><div class="k">${steps.length} steps · total odds</div><div class="lad-big">${total.toFixed(2)}</div><div class="lad-pay">${fmtMoney(stake)} → <b>${fmtMoney(stake*total)}</b></div><div class="meta">if every step wins</div></div>
+    <div class="lad-card lad-chance">${bigRing(pAll)}<div class="meta">chance to finish<br>≈ 1 in ${Math.max(1,Math.round(1/pAll))}</div></div>
+    <div class="lad-card lad-ev"><span class="pill ${ev>=0?'pos':'neg'}">Expected return ${(ev*100).toFixed(1)}%</span><span class="meta">Roll each win into the next step, or stop and keep it</span></div></div>
+   <div class="lad-track">${steps.map((s,n)=>`<div class="rung" style="animation-delay:${n*40}ms"><div class="node">${n+1}</div><div class="rung-card">
+     <div class="step-head"><div><div class="tp-pick">${fmtKo(Math.min(...s.legs.map(l=>l.x.ko)))}</div><div class="meta">Step odds <b class="mono" style="color:var(--text)">${s.o.toFixed(2)}</b> · wins ${pct(s.p)} · settles ≈ ${new Date(s.end).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</div></div>
+       <div class="won"><span class="meta">If won</span><b>${fmtMoney(s.bank)}</b></div></div>
+     <div class="step-legs">${s.legs.map(legRow).join('')}</div>
+     <div class="alive"><div style="width:${(s.reach*100).toFixed(1)}%"></div></div><div class="rung-bot" style="margin-top:6px"><span>Chance of getting this far</span><b>${pct(s.reach)}</b></div>
+   </div></div>`).join('')}</div>
+   <div class="lad-card" style="margin-top:6px"><div class="k" style="margin-bottom:8px">Where to stop</div>
+    ${steps.map((s,n)=>`<div class="stop"><span>Step ${n+1}</span><div class="barw"><div style="width:${(s.reach*100).toFixed(1)}%"></div></div><div class="v">${fmtMoney(s.bank)}<small>${pct(s.reach)} · worth ${fmtMoney(s.reach*s.bank)}</small></div></div>`).join('')}
+    <p class="sub" style="margin:10px 0 0">"Worth" is what stopping there is worth on average for your ${fmtMoney(stake)} stake. ${evNote(ev)}</p></div>`;
+  bindLadderOdds(out);
 }
 
 function buildAcca(){
@@ -650,40 +707,46 @@ function buildAcca(){
   const per=fx.map(x=>{const q=full(x.f.p);return PICKABLE.filter(k=>k!=='D'&&q[k]>=minP&&q[k]<=0.95)
     .map(k=>({key:x.id+'|'+k,k,p:q[k],est:Math.max(1.01,+(1/(q[k]*(1+MARGIN))).toFixed(2)),x}))}).filter(l=>l.length);
   const out=document.getElementById('lres');
-  if(per.length<N){out.innerHTML=`<div class="empty">Only ${per.length} matches have picks above ${Math.round(minP*100)}% this weekend. Lower the minimum probability or use fewer matches.</div>`;return}
-  // choose one pick per match and N matches: maximise sum(log p) + lam*sum(log odds); raise lam until total odds reach the target
+  if(per.length<N){out.innerHTML=`<div class="tp-empty"><b>Only ${per.length} matches qualify</b>Lower the minimum chance, pick fewer matches, or choose a wider time window.</div>`;return}
   const pickSet=lam=>{const best=per.map(list=>list.reduce((b,l)=>{const s=Math.log(l.p)+lam*Math.log(legOdds(l));return !b||s>b.s?{l,s}:b},null));
     best.sort((a,b)=>b.s-a.s);const legs=best.slice(0,N).map(b=>b.l);return {legs,o:legs.reduce((a,l)=>a*legOdds(l),1)}};
   let sel=pickSet(0);
   if(sel.o<target){let lo_=0,hi_=1;while(pickSet(hi_).o<target&&hi_<64)hi_*=2;
     if(pickSet(hi_).o<target){sel=pickSet(hi_)}else{for(let i=0;i<30;i++){const m=(lo_+hi_)/2;pickSet(m).o>=target?hi_=m:lo_=m}sel=pickSet(hi_)}}
   const legs=sel.legs.sort((a,b)=>a.x.ko-b.x.ko);
-  let O=1,P=1;const rows=legs.map((l,i)=>{O*=legOdds(l);P*=l.p;return {l,O,P}});
+  let O=1,P=1;const rows=legs.map(l=>{O*=legOdds(l);P*=l.p;return {l,O,P}});
   const ev=P*O-1, reached=O>=target;
-  out.innerHTML=`<div class="kpis" style="margin-top:14px">
-    <div class="kpi"><div class="k">Total odds</div><div class="v mono">${O.toFixed(2)}</div><div class="s">${reached?'target '+target+' reached':'max possible with these settings'}</div></div>
-    <div class="kpi"><div class="k">Payout</div><div class="v mono">$${(stake*O).toLocaleString(undefined,{maximumFractionDigits:2})}</div><div class="s">from $${stake}</div></div>
-    <div class="kpi"><div class="k">Chance all ${N} win</div><div class="v mono ${P<0.2?'neg':''}">${pct(P)}</div><div class="s">≈ 1 in ${Math.max(1,Math.round(1/P))}</div></div>
-    <div class="kpi"><div class="k">Expected return</div><div class="v mono ${ev>=0?'pos':'neg'}">${(ev*100).toFixed(1)}%</div><div class="s">at the odds shown</div></div></div>
-   <table style="margin-top:6px"><thead><tr><th>#</th><th>Pick</th><th class="r">Model</th><th class="r">Odds</th><th class="r">Total odds</th><th class="r">Slip still alive</th></tr></thead><tbody>
-   ${rows.map((r,i)=>`<tr><td class="mono">${i+1}</td><td><b>${esc(labelFor(r.l.k,r.l.x.f))}</b><div class="meta">${esc(short(r.l.x.f.home))} v ${esc(short(r.l.x.f.away))} · ${esc(r.l.x.c.name)} · ${fmtKo(r.l.x.ko)}</div></td>
-     <td class="r mono">${pct(r.l.p)}<div class="meta">fair ${fair(r.l.p)}</div></td>
-     <td class="r"><input type="number" step="0.01" min="1.01" data-key="${esc(r.l.key)}" value="${ladderOdds[r.l.key]||''}" placeholder="${r.l.est.toFixed(2)}" style="width:66px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font:inherit"></td>
-     <td class="r mono"><b>${r.O.toFixed(2)}</b></td><td class="r mono">${pct(r.P)}</td></tr>`).join('')}
-   </tbody></table>
-   <div class="row" style="margin-top:12px"><button class="btn pri" id="lslip">Send all ${N} to the bet slip</button><span class="sub">Then type in your real odds there.</span></div>
-   <div class="verdict note" style="margin-top:12px">The "slip still alive" column shows the catch: each match added multiplies in another chance to lose. ${N} picks that each win ${pct(Math.pow(P,1/N))} of the time on average all come in only ${pct(P)} of the time. ${ev<0?'At estimated bookmaker odds the slip loses '+Math.abs(ev*100).toFixed(0)+'% on average, because every leg adds the bookmaker\'s margin. Fewer, stronger legs keep more of your money.':'The model rates this slip as positive value at these odds. That holds only if its probabilities are right.'}</div>`;
-  out.querySelectorAll('input[data-key]').forEach(inp=>inp.onchange=()=>{ladderOdds[inp.dataset.key]=inp.value;buildAcca()});
-  document.getElementById('lslip').onclick=()=>{legs.forEach(l=>{const fxid=l.x.id;slip=slip.filter(s=>s.key.split('|')[0]!==fxid);
-    slip.push({key:l.key,k:l.k,p:l.p,title:short(l.x.f.home)+' v '+short(l.x.f.away),label:labelFor(l.k,l.x.f),odds:ladderOdds[l.key]||''})});saveSlip();renderSlip();};
+  out.innerHTML=`<div class="lad-sum">
+    <div class="lad-card lad-hero"><div class="k">${N} matches · total odds</div><div class="lad-big">${O.toFixed(2)}</div><div class="lad-pay">${fmtMoney(stake)} → <b>${fmtMoney(stake*O)}</b></div><div class="meta">${reached?'Target '+target+' reached':'Highest possible with these settings'}</div></div>
+    <div class="lad-card lad-chance">${bigRing(P)}<div class="meta">chance all ${N} win<br>≈ 1 in ${Math.max(1,Math.round(1/P))}</div></div>
+    <div class="lad-card lad-ev"><span class="pill ${ev>=0?'pos':'neg'}">Expected return ${(ev*100).toFixed(1)}%</span><button class="btn pri sm" id="lslip">Send ${N} picks to slip</button></div></div>
+   <div class="lad-track">${rows.map((r,i)=>`<div class="rung" style="animation-delay:${i*35}ms"><div class="node">${i+1}</div><div class="rung-card">
+     ${legRow(r.l)}
+     <div class="rung-bot"><span>Model ${pct(r.l.p)} · fair ${fair(r.l.p)}</span><span>Total <b>${r.O.toFixed(2)}</b></span></div>
+     <div class="alive"><div style="width:${(r.P*100).toFixed(1)}%"></div></div><div class="rung-bot" style="margin-top:6px"><span>Slip still alive</span><b>${pct(r.P)}</b></div>
+   </div></div>`).join('')}</div>
+   <p class="sub tp-foot">Each match multiplies in another chance to lose: ${N} picks averaging ${pct(Math.pow(P,1/N))} all come in only ${pct(P)} of the time. ${evNote(ev)}</p>`;
+  bindLadderOdds(out);
+  document.getElementById('lslip').onclick=()=>sendToSlip(legs);
+}
+function renderLadderControls(){
+  const seg=(el,opts,cur,set)=>{el.innerHTML=opts.map(([v,l])=>`<button class="${v===cur?'on':''}" data-v="${v}">${l}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);buildLadderView()})};
+  seg(document.getElementById('lmSeg'),[['acca','One slip'],['steps','Rollover steps']],lm.value,v=>lm.value=v);
+  seg(document.getElementById('lcSeg'),[['all','All'],['europe','Europe'],['leagues','Leagues']],lc.value,v=>{lc.value=v});
+  const W=document.getElementById('lwChips');
+  W.innerHTML=[...lw.options].map(o=>`<button class="chip ${o.value===lw.value?'on':''}" data-v="${o.value}">${esc(o.textContent)}</button>`).join('');
+  W.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{lw.value=b.dataset.v;buildLadderView()});
 }
 function buildLadderView(){
   const acca=lm.value==='acca';
+  initLadder(); renderLadderControls();
   document.querySelectorAll('#v-ladder .acc').forEach(e=>e.classList.toggle('hide',!acca));
   document.querySelectorAll('#v-ladder .stp').forEach(e=>e.classList.toggle('hide',acca));
-  document.getElementById('ldesc').textContent=acca?'Picks the best matches for the week across the competitions you choose and stacks them into one slip. Each match gets its highest-probability pick, swapped for longer-odds picks only as far as needed to reach your target total odds.':'Builds a chain of bets in kick-off order. Each step only uses games that start after the previous step has finished, so you can roll the winnings forward or stop and keep them.';
+  document.getElementById('ldesc').textContent=acca?'Stacks the strongest picks into one slip, swapping in longer odds only as far as needed to reach your target.':'A chain of bets in kick-off order. Each step starts after the last one finishes, so you can roll the winnings on or stop and keep them.';
   acca?buildAcca():buildLadder();
 }
+document.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>{const inp=document.getElementById(b.dataset.for),st=+inp.step||1,mn=+inp.min,mx=+inp.max;
+  let v=(+inp.value||0)+(+b.dataset.d)*st; if(inp.id==='lt'&&v>=20)v=(+inp.value||0)+(+b.dataset.d)*5; v=Math.min(mx,Math.max(mn,v)); inp.value=+v.toFixed(2); inp.dispatchEvent(new Event('change'))});
 // ----- compounding simulator -----
 function runCompound(){
   const S=+cs.value,T=+ct.value,o=+co.value,bpd=Math.max(1,+cb.value),mode=cm.value,f=mode==='all'?1:(+cp.value/100),edge=+ce.value/100;
