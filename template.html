@@ -189,6 +189,59 @@ td.r,th.r{text-align:right}
 .more svg{width:22px;height:22px;stroke:var(--lime);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ios-tip{position:fixed;left:12px;right:12px;bottom:calc(92px + var(--safe-b));z-index:32;background:var(--bg2);border:1px solid var(--stroke2);border-radius:18px;padding:12px 14px;font-size:13.5px;box-shadow:var(--shadow);display:none}
 .ios-tip button{float:right;background:none;border:0;color:var(--mute);font-size:18px}
+
+/* crests */
+.crest{position:relative;overflow:hidden}
+.crest.img{background:rgba(255,255,255,.92);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 6px 16px -8px rgba(0,0,0,.5);color:transparent}
+.crest img{position:absolute;inset:14%;width:72%;height:72%;object-fit:contain;opacity:0;transition:opacity .25s}.crest.img img{opacity:1}
+.crest.sm{width:26px;height:26px;border-radius:8px;font-size:9.5px}
+/* top picks */
+.tp-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 2px 14px}
+.tp-hero h2{font-size:26px;margin:0 0 2px}
+.tp-stats{display:flex;gap:8px}
+.tp-stat{background:var(--glass);border:1px solid var(--stroke);border-radius:14px;padding:7px 12px;text-align:right;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.tp-stat b{display:block;font-size:18px;font-family:'Geist Mono',monospace;letter-spacing:-.03em}
+.tp-stat span{font-size:11px;color:var(--mute)}
+.tp-filters{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r);padding:12px;margin-bottom:14px;display:grid;gap:10px;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:transparent;border:1px solid var(--stroke2);color:var(--text);padding:7px 12px;border-radius:999px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--text);color:var(--bg);border-color:transparent;font-weight:650}
+.chip .n{font-family:'Geist Mono',monospace;font-size:11px;opacity:.6}
+.tp-line{display:flex;align-items:center;gap:10px;min-width:0}
+.tp-lab{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:600;width:84px;flex:none}
+.seg{display:flex;background:var(--glass2);border:1px solid var(--stroke);border-radius:12px;padding:3px;gap:2px;flex:1;min-width:0}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;padding:7px 4px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--text);color:var(--bg)}
+.seg.sm{flex:none}.seg.sm button{padding:6px 12px}
+.tp-opts{justify-content:space-between;flex-wrap:wrap}
+.switch{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer;user-select:none}
+.switch input{display:none}
+.switch span{width:40px;height:24px;border-radius:99px;background:var(--glass2);border:1px solid var(--stroke2);position:relative;transition:background .2s}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.switch input:checked+span{background:var(--lime)}
+.switch input:checked+span::after{transform:translateX(16px);background:var(--lime-ink)}
+.tp-day{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:700;margin:18px 4px 8px;display:flex;align-items:center;gap:10px}
+.tp-day::after{content:"";flex:1;height:1px;background:var(--stroke)}
+.tp{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--glass);border:1px solid var(--stroke);border-radius:20px;padding:12px 14px;margin-bottom:8px;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);animation:rise .35s cubic-bezier(.2,.8,.2,1) both;transition:border-color .2s}
+.tp.added{border-color:rgba(200,245,96,.45)}
+.ring{--c:var(--lime);width:58px;height:58px;position:relative;display:grid;place-items:center;flex:none}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.ring .bg{stroke:var(--stroke2)}.ring .fg{stroke:var(--c);transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ring b{font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:-.04em}
+.tp-main{min-width:0}
+.tp-pick{font-weight:700;font-size:15.5px;line-height:1.25;letter-spacing:-.01em}
+.tp-match{display:flex;align-items:center;gap:6px;margin:5px 0 3px;font-size:13px;min-width:0}
+.tp-match .crests{display:flex;flex:none}.tp-match .crests .crest+.crest{margin-left:-6px}
+.tp-match .names{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-meta{font-size:12px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap}
+.tp-meta .fairo{font-family:'Geist Mono',monospace;color:var(--text)}
+.tp-rank{font-family:'Geist Mono',monospace;font-size:11px;color:var(--faint)}
+.tp-foot{margin:14px 4px 0;font-size:12.5px}
+.tp-empty{text-align:center;padding:40px 20px;color:var(--mute)}
+.tp-empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -208,15 +261,21 @@ td.r,th.r{text-align:right}
   </section>
 
   <section id="v-finder" class="hide">
-    <div class="panel">
-      <h2>Top picks</h2>
-      <div class="row" style="margin-bottom:10px">
-        <label>Minimum probability <input type="range" id="minp" min="50" max="95" value="75"> <b class="mono" id="minpv">75%</b></label>
-        <label><input type="checkbox" id="allcomps"> All competitions</label>
-      </div>
-      <div class="note info">A high probability means the bookmaker's odds will be short. At 85% the fair price is 1.18, and the bookmaker will usually offer around 1.12. A "safe" pick only makes money when the odds you're offered beat the fair odds shown here.</div>
-      <table><thead><tr><th>Match</th><th>Pick</th><th class="r">Model</th><th class="r">Fair odds</th><th></th></tr></thead><tbody id="findtb"></tbody></table>
+    <div class="tp-hero">
+      <div><h2>Top picks</h2><p class="sub" style="margin:0">The model's strongest selections in upcoming games.</p></div>
+      <div class="tp-stats" id="tpStats"></div>
     </div>
+    <div class="tp-filters">
+      <div class="chips" id="tpComp"></div>
+      <div class="tp-line"><span class="tp-lab">Confidence</span><div class="seg" id="tpMin"></div></div>
+      <div class="tp-line"><span class="tp-lab">Market</span><div class="chips nowrap" id="tpMkt"></div></div>
+      <div class="tp-line tp-opts">
+        <label class="switch"><input type="checkbox" id="tpOne" checked><span></span>Best pick per match</label>
+        <div class="seg sm" id="tpSort"></div>
+      </div>
+    </div>
+    <div id="tpList"></div>
+    <p class="sub tp-foot">A pick only pays off on average when your bookmaker's odds are higher than the fair odds shown. High-probability picks come with short odds.</p>
   </section>
 
   <section id="v-custom" class="hide">
@@ -373,7 +432,8 @@ function detailHTML(fxid,p,home,away){
 }
 function hue(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return h}
 function initials(s){const w=short(s).replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).filter(x=>x&&!/^(FC|CF|AC|AS|SC|SK|FK|RC|CD|UD|CA|SE|EC|CR|RB|TSG|VfB|VfL|PAE|GNK|1\.)$/i.test(x));return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,3)).toUpperCase()}
-function crest(s){return `<span class="crest" style="--hue:${hue(s)}">${esc(initials(s))}</span>`}
+const CRESTS=DATA.crests||{};
+function crest(s,cls=''){const u=CRESTS[s];let ini=initials(s);if(cls.includes('sm'))ini=ini.slice(0,2);return `<span class="crest ${cls}" style="--hue:${hue(s)}">${esc(ini)}${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('img')" onerror="this.remove()">`:''}</span>`}
 function fixtureCard(c,f,i){
   const id=c.id+'#'+i, p=f.p, [bk,bp]=bestPick(p);
   const mx=Math.max(p.H,p.D,p.A);
@@ -442,16 +502,55 @@ function renderSlip(){
    <span>Lose rate</span><b class="mono">${pct(1-P)}</b></div>${v}
    ${slip.length>=4&&P<0.5?`<div class="sub" style="margin-top:8px">Each extra leg multiplies in another chance to lose. Even 5 picks at 85% each come in only ${pct(Math.pow(.85,5))} of the time.</div>`:''}`;
 }
+const TP_GROUPS={all:null,result:['H','A','D'],dc:['HD','DA','HA'],goals:['O1.5','U1.5','O2.5','U2.5','O3.5','U3.5'],btts:['BTTS','NBTTS']};
+let tp={comp:'all',min:0.75,mkt:'all',one:true,sort:'best'};
+try{Object.assign(tp,JSON.parse(localStorage.getItem('mp_tp')||'{}'))}catch(e){}
+const saveTp=()=>{try{localStorage.setItem('mp_tp',JSON.stringify(tp))}catch(e){}};
+function dayLabel(ms){const d=new Date(ms),n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),diff=Math.round((dd-t0)/864e5);
+  return diff===0?'Today':diff===1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}
+function ringHTML(p){const r=24,c=2*Math.PI*r,col=p>=.85?'var(--lime)':p>=.75?'var(--sky)':'var(--violet)';
+  return `<div class="ring" style="--c:${col}"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="${r}"/><circle class="fg" cx="29" cy="29" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-p)).toFixed(1)}"/></svg><b>${Math.round(p*100)}%</b></div>`}
+function tpRows(){
+  const now=Date.now(), groups=TP_GROUPS[tp.mkt]||PICKABLE, rows=[];
+  DATA.comps.filter(c=>tp.comp==='all'||c.id===tp.comp).forEach(c=>c.fixtures.forEach((f,i)=>{
+    const ko=kickoff(f); if(ko<now)return; const q=full(f.p), id=c.id+'#'+i;
+    let cands=groups.filter(k=>q[k]>=tp.min&&q[k]<0.97).map(k=>({c,f,id,k,p:q[k],ko}));
+    if(tp.one&&cands.length)cands=[cands.reduce((a,b)=>b.p>a.p?b:a)];
+    rows.push(...cands);}));
+  rows.sort(tp.sort==='best'?(a,b)=>b.p-a.p||a.ko-b.ko:(a,b)=>a.ko-b.ko||b.p-a.p);
+  return rows;
+}
 function renderFinder(){
-  const min=+document.getElementById('minp').value/100; document.getElementById('minpv').textContent=Math.round(min*100)+'%';
-  const comps=document.getElementById('allcomps').checked?DATA.comps:[C(comp)]; const rows=[];
-  comps.forEach(c=>c.fixtures.forEach((f,i)=>{const q=full(f.p);const id=c.id+'#'+i;
-    PICKABLE.forEach(k=>{if(q[k]>=min&&q[k]<0.97)rows.push({c,f,id,k,p:q[k]})})}));
-  rows.sort((a,b)=>b.p-a.p);
-  document.getElementById('findtb').innerHTML=rows.slice(0,80).map(r=>{const key=r.id+'|'+r.k;
-    return `<tr><td>${esc(short(r.f.home))} v ${esc(short(r.f.away))}<div class="meta">${esc(r.c.name)} · ${esc(r.f.date)}${r.c.stale?' · stale data':''}</div></td><td>${esc(labelFor(r.k,r.f))}</td><td class="r mono">${pct(r.p)}</td><td class="r mono">${fair(r.p)}</td>
-    <td><button class="add ${inSlip(key)?'in':''}" data-key="${esc(key)}" data-k="${r.k}" data-p="${r.p}">${inSlip(key)?'✓':'+'}</button></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">Nothing above this threshold.</td></tr>';
-  bindAdds(document.getElementById('findtb'));
+  const now=Date.now();
+  const comps=DATA.comps.filter(c=>c.fixtures.some(f=>kickoff(f)>now));
+  if(tp.comp!=='all'&&!comps.some(c=>c.id===tp.comp))tp.comp='all';
+  const chip=(on,attr,label,n)=>`<button class="chip ${on?'on':''}" ${attr}>${label}${n!=null?`<span class="n">${n}</span>`:''}</button>`;
+  document.getElementById('tpComp').innerHTML=chip(tp.comp==='all','data-c="all"','All')+comps.map(c=>chip(tp.comp===c.id,`data-c="${c.id}"`,esc(c.name),c.fixtures.filter(f=>kickoff(f)>now).length)).join('');
+  document.getElementById('tpMin').innerHTML=[0.65,0.7,0.75,0.8,0.85].map(v=>`<button class="${Math.abs(tp.min-v)<1e-6?'on':''}" data-v="${v}">${Math.round(v*100)}%+</button>`).join('');
+  document.getElementById('tpMkt').innerHTML=[['all','All markets'],['result','Result'],['dc','Double chance'],['goals','Goals'],['btts','Both score']].map(([k,l])=>chip(tp.mkt===k,`data-m="${k}"`,l)).join('');
+  document.getElementById('tpSort').innerHTML=[['best','Strongest'],['soon','Soonest']].map(([k,l])=>`<button class="${tp.sort===k?'on':''}" data-s="${k}">${l}</button>`).join('');
+  document.getElementById('tpOne').checked=tp.one;
+  const rows=tpRows(), shown=rows.slice(0,60);
+  const avg=rows.length?rows.reduce((a,r)=>a+r.p,0)/rows.length:0;
+  document.getElementById('tpStats').innerHTML=rows.length?`<div class="tp-stat"><b>${rows.length}</b><span>picks</span></div><div class="tp-stat"><b>${Math.round(avg*100)}%</b><span>average</span></div>`:'';
+  const card=(r,idx)=>{const key=r.id+'|'+r.k,inS=inSlip(key);
+    return `<div class="tp ${inS?'added':''}" style="animation-delay:${Math.min(idx,12)*25}ms">${ringHTML(r.p)}
+      <div class="tp-main"><div class="tp-pick">${esc(labelFor(r.k,r.f))}</div>
+        <div class="tp-match"><span class="crests">${crest(r.f.home,'sm')}${crest(r.f.away,'sm')}</span><span class="names">${esc(short(r.f.home))} v ${esc(short(r.f.away))}</span></div>
+        <div class="tp-meta"><span>${new Date(r.ko).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</span><span>·</span><span>${esc(r.c.name)}</span><span>·</span><span>fair <span class="fairo">${fair(r.p)}</span></span>${r.f.p.conf!=='high'?`<span class="conf ${r.f.p.conf}">${r.f.p.conf} data</span>`:''}</div></div>
+      <button class="add ${inS?'in':''}" data-key="${esc(key)}" data-k="${r.k}" data-p="${r.p}" aria-label="Add to slip">${inS?'✓':'+'}</button></div>`};
+  let html='';
+  if(!rows.length) html=`<div class="tp-empty"><b>No picks at this level</b>Try a lower confidence level or another market.</div>`;
+  else if(tp.sort==='soon'){let last='';shown.forEach((r,i)=>{const dl=dayLabel(r.ko);if(dl!==last){html+=`<div class="tp-day">${dl}</div>`;last=dl}html+=card(r,i)})}
+  else{const n=Math.min(5,rows.length);html=`<div class="row" style="justify-content:space-between;margin:4px 4px 10px"><span class="tp-day" style="margin:0;flex:1">Strongest first</span><button class="btn sm" id="tpAdd">Add top ${n} to slip</button></div>`+shown.map(card).join('')}
+  if(rows.length>shown.length)html+=`<p class="sub" style="text-align:center">Showing the first ${shown.length} of ${rows.length}. Raise the confidence level to narrow it down.</p>`;
+  const L=document.getElementById('tpList'); L.innerHTML=html; bindAdds(L);
+  const ta=document.getElementById('tpAdd'); if(ta)ta.onclick=()=>{rows.slice(0,5).forEach(r=>{const key=r.id+'|'+r.k;if(!inSlip(key))toggleLeg(key,r.k,r.p)})};
+  document.querySelectorAll('#tpComp .chip').forEach(b=>b.onclick=()=>{tp.comp=b.dataset.c;saveTp();renderFinder()});
+  document.querySelectorAll('#tpMin button').forEach(b=>b.onclick=()=>{tp.min=+b.dataset.v;saveTp();renderFinder()});
+  document.querySelectorAll('#tpMkt .chip').forEach(b=>b.onclick=()=>{tp.mkt=b.dataset.m;saveTp();renderFinder()});
+  document.querySelectorAll('#tpSort button').forEach(b=>b.onclick=()=>{tp.sort=b.dataset.s;saveTp();renderFinder()});
+  document.getElementById('tpOne').onchange=e=>{tp.one=e.target.checked;saveTp();renderFinder()};
 }
 function renderCustom(){
   const c=C(comp), teams=Object.keys(c.ratings).sort();
@@ -628,7 +727,7 @@ function runCompound(){
 function render(){
   renderTabs();
   ['fixtures','finder','custom','ladder','compound','record'].forEach(v=>document.getElementById('v-'+v).classList.toggle('hide',v!==view));
-  document.getElementById('tabs').classList.toggle('hide',!['fixtures','finder','custom'].includes(view));
+  document.getElementById('tabs').classList.toggle('hide',!['fixtures','custom'].includes(view));
   if(view==='fixtures')renderFixtures(); if(view==='finder')renderFinder(); if(view==='custom')renderCustom(); if(view==='record')renderRecord(); if(view==='ladder')buildLadderView(); if(view==='compound'&&!document.getElementById('cres').innerHTML)runCompound();
   renderSlip();
 }
@@ -654,7 +753,6 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPro
 ib.onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;ib.style.display='none'};
 (function(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let seen=false;try{seen=localStorage.getItem('mp_ios_tip')}catch(e){}
   if(ios&&!standalone&&!seen){const tip=document.getElementById('iosTip');tip.style.display='block';document.getElementById('iosTipX').onclick=()=>{tip.style.display='none';try{localStorage.setItem('mp_ios_tip','1')}catch(e){}}}})();
-document.getElementById('minp').oninput=renderFinder; document.getElementById('allcomps').onchange=renderFinder;
 ['ch','ca','neut'].forEach(id=>document.getElementById(id).onchange=renderCustom);
 document.getElementById('clear').onclick=()=>{slip=[];saveSlip();render()};
 document.getElementById('copy').onclick=async()=>{

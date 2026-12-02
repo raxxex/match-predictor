@@ -36,12 +36,19 @@ def season_label(data):
 def fetch():
     if not KEY:
         print('FD_KEY not set: using the data already in the repo'); return
+    try:
+        crests = json.load(open('data/crests.json'))
+    except FileNotFoundError:
+        crests = {}
     for fd, code in COMPS:
         d = get(f'/competitions/{fd}/matches'); time.sleep(6.5)
         if not d or not d.get('matches'):
             continue
         rows = []
         for m in d['matches']:
+            for side in ('homeTeam', 'awayTeam'):
+                if m[side].get('name') and m[side].get('crest'):
+                    crests[m[side]['name']] = m[side]['crest']
             if m['status'] in ('POSTPONED', 'CANCELLED', 'SUSPENDED', 'AWARDED'):
                 continue
             u = m['utcDate']
@@ -61,6 +68,9 @@ def fetch():
         areas = json.load(open('data/cl_team_areas.json'))
         areas.update({x['name']: x['area']['name'] for x in t.get('teams', [])})
         json.dump(areas, open('data/cl_team_areas.json', 'w'), indent=0)
+        crests.update({x['name']: x['crest'] for x in t.get('teams', []) if x.get('crest')})
+    json.dump(crests, open('data/crests.json', 'w'), indent=0, sort_keys=True)
+    print(len(crests), 'club crests')
 
 
 def refresh_internationals():
@@ -96,6 +106,10 @@ if __name__ == '__main__':
     d = json.load(open('dashboard_data.json'))
     order = {'en.1': 0, 'es.1': 1, 'ucl': 2, 'uel': 3, 'de.1': 4, 'it.1': 5, 'fr.1': 6, 'bra.1': 7, 'intl': 8}
     d['comps'].sort(key=lambda c: (len(c['fixtures']) == 0, order.get(c['id'], 9)))
+    try:
+        d['crests'] = json.load(open('data/crests.json'))
+    except FileNotFoundError:
+        d['crests'] = {}
     d['generated'] = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
     json.dump(d, open('dashboard_data.json', 'w'))
     os.makedirs('site', exist_ok=True)
