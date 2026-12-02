@@ -101,4 +101,6 @@ if __name__ == '__main__':
     os.makedirs('site', exist_ok=True)
     html = open('template.html').read().replace('/*DATA*/', json.dumps(d))
     open('site/index.html', 'w').write(html)
+    import shutil
+    shutil.copytree('static', 'site', dirs_exist_ok=True)  # app manifest, service worker, icons
     print('built site/index.html,', sum(len(c['fixtures']) for c in d['comps']), 'fixtures')

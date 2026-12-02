@@ -1,0 +1,20 @@
+{
+  "name": "Match Predictor",
+  "short_name": "Predictor",
+  "description": "Football match probabilities, updated every 6 hours.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06080c",
+  "theme_color": "#06080c",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Top picks", "url": "./#finder"},
+    {"name": "Ladder", "url": "./#ladder"}
+  ]
+}
