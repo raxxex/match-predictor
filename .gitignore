@@ -1,0 +1,5 @@
+site/
+dashboard_data.json
+data/results.csv
+__pycache__/
+*.pyc

@@ -1,0 +1,54 @@
+name: Update predictions
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # every 6 hours
+  workflow_dispatch:          # "Run workflow" button for a manual refresh
+  push:
+    branches: [main]
+    paths-ignore: ['data/**', 'backtest.json', 'README.md']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install pandas numpy scipy
+      - name: Fetch data, refit models, build page
+        env:
+          FD_KEY: ${{ secrets.FD_KEY }}
+        run: python build.py
+      - name: Save refreshed data back to the repo
+        run: |
+          git config user.name "match-predictor-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data backtest.json
+          git diff --cached --quiet || git commit -m "Update data [skip ci]"
+          git push || echo "push skipped"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

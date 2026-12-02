@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Predictor: football betting probabilities</title>
+<meta name="description" content="Football match probabilities from a Poisson model, updated automatically.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--panel:#151b23;--panel2:#1c2430;--line:#2a3441;--text:#e6edf3;--mute:#8b98a8;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--bad:#f0716b;--h:#3fb68b;--d:#8b98a8;--a:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0}
+h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--mute);font-size:13px}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:7px 13px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#06140e;font-weight:600}
+.views{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;width:max-content;max-width:100%;overflow:auto}
+.views button{background:none;border:0;color:var(--mute);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;font-weight:500;white-space:nowrap}
+.views button.on{background:var(--panel2);color:var(--text)}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.note{border-left:3px solid var(--warn);background:#2a2410;color:#e9d9a6;padding:9px 12px;border-radius:6px;font-size:13px;margin-bottom:12px}
+.note.info{border-color:var(--accent2);background:#102033;color:#bcd6f5}
+.fx{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--panel2);overflow:hidden}
+.fxhead{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 14px;cursor:pointer}
+.teams{font-weight:600;font-size:15px}
+.meta{color:var(--mute);font-size:12px}
+.form{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
+.form i{font-style:normal;font-size:10px;width:15px;height:15px;display:inline-grid;place-items:center;border-radius:3px;font-weight:700;color:#0d1117}
+.form .W{background:var(--h)}.form .D{background:#6e7a8a}.form .L{background:var(--bad)}
+.bar{display:flex;height:22px;border-radius:5px;overflow:hidden;margin-top:8px;font-size:11px;font-weight:600}
+.bar div{display:grid;place-items:center;color:#06140e;min-width:0;white-space:nowrap;overflow:hidden}
+.best{text-align:right}
+.best .lbl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.best .pk{font-weight:700;font-size:14px}
+.best .pr{font-size:20px;font-weight:700;color:var(--accent)}
+.conf{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-left:6px}
+.conf.low{color:var(--bad);border-color:#5a2b2b}.conf.medium{color:var(--warn);border-color:#5a4a1d}
+.detail{display:none;border-top:1px solid var(--line);padding:12px 14px;background:#121821}
+.fx.open .detail{display:block}
+.mkts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mk{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.mk .n{font-size:12px;color:var(--mute)}
+.mk .v{font-weight:600}
+.mk .fo{font-size:11px;color:var(--mute)}
+.add{background:none;border:1px solid var(--line);color:var(--accent);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:16px;line-height:1;flex:none}
+.add:hover{background:var(--accent);color:#06140e}
+.add.in{background:var(--accent);color:#06140e}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:12px 0 6px}
+.scores{display:flex;gap:6px;flex-wrap:wrap}
+.scores span{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px}
+.slip{position:sticky;top:12px}
+.leg{border-bottom:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+.leg .t{font-weight:600;font-size:13px}
+.leg .m{font-size:12px;color:var(--mute)}
+.leg input{width:70px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font:inherit;font-size:13px}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:16px}
+.edge{font-size:12px;font-weight:600}
+.pos{color:var(--accent)}.neg{color:var(--bad)}
+.tot{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:12px;font-size:13px}
+.tot b{font-size:15px}
+.verdict{margin-top:12px;padding:10px;border-radius:8px;font-size:13px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#06140e;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input[type=number]{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 9px;font:inherit}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:12px}
+td.r,th.r{text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi .k{font-size:12px;color:var(--mute)}
+.kpi .v{font-size:22px;font-weight:700}
+.kpi .s{font-size:12px;color:var(--mute)}
+.hide{display:none!important}
+.empty{color:var(--mute);font-size:13px;padding:10px 0}
+input[type=range]{accent-color:var(--accent);width:180px}
+.step{border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-top:10px;overflow:hidden}
+.stephead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.stepn{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#06140e;display:grid;place-items:center;font-weight:700}
+.lleg{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid #222b36;font-size:13px}
+.lleg:last-child{border-bottom:0}
+.lleg input{width:66px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font:inherit;font-size:13px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.cgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.cgrid input,.cgrid select{width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Match Predictor</h1>
+    <div class="sub">Each team's attack and defence is rated from its past results (a Poisson goals model), and the ratings are turned into a probability for every market. Updated automatically every 6 hours. Last update: <span id="gen"></span>.</div>
+  </div>
+  <div class="views" id="views">
+    <button data-v="fixtures" class="on">Fixtures</button>
+    <button data-v="finder">Safest picks</button>
+    <button data-v="custom">Any match</button>
+    <button data-v="ladder">Ladder</button>
+    <button data-v="compound">Compounding</button>
+    <button data-v="record">Track record</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="grid">
+<main>
+  <section id="v-fixtures">
+    <div id="stale"></div>
+    <div id="fxlist"></div>
+  </section>
+
+  <section id="v-finder" class="hide">
+    <div class="panel">
+      <h2>Safest picks across upcoming fixtures</h2>
+      <div class="row" style="margin-bottom:10px">
+        <label>Minimum probability <input type="range" id="minp" min="50" max="95" value="75"> <b class="mono" id="minpv">75%</b></label>
+        <label><input type="checkbox" id="allcomps"> All competitions</label>
+      </div>
+      <div class="note info">A high probability means the bookmaker's odds will be short. At 85% the fair price is 1.18, and the bookmaker will usually offer around 1.12. A "safe" pick only makes money when the odds you're offered beat the fair odds shown here.</div>
+      <table><thead><tr><th>Match</th><th>Pick</th><th class="r">Model</th><th class="r">Fair odds</th><th></th></tr></thead><tbody id="findtb"></tbody></table>
+    </div>
+  </section>
+
+  <section id="v-custom" class="hide">
+    <div class="panel">
+      <h2>Predict any match</h2>
+      <div class="row">
+        <select id="ch"></select><span class="sub">vs</span><select id="ca"></select>
+        <label id="neutwrap"><input type="checkbox" id="neut"> Neutral venue</label>
+      </div>
+      <div id="cout" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+
+
+  <section id="v-ladder" class="hide">
+    <div class="panel">
+      <h2>Ladder</h2>
+      <p class="sub" style="margin-top:-6px" id="ldesc"></p>
+      <div class="cgrid">
+        <label>Type<select id="lm"><option value="acca" selected>One slip (accumulator)</option><option value="steps">Rollover steps</option></select></label>
+        <label>Match week<select id="lw"></select></label>
+        <label>Competitions<select id="lc"><option value="all">All competitions</option><option value="europe">Champions League + Europa League</option><option value="leagues">Domestic leagues only</option></select></label>
+        <label class="acc">Matches on the slip<input type="number" id="lk" value="10" min="2" max="20"></label>
+        <label class="acc">Target total odds<input type="number" id="lt" value="10" step="0.5" min="1.5" max="500"></label>
+        <label>Starting stake ($)<input type="number" id="ls" value="20" min="1"></label>
+        <label class="stp">Target odds per step<input type="number" id="lo" value="1.60" step="0.05" min="1.2" max="4"></label>
+        <label class="stp">Max picks per step<select id="ll"><option>1</option><option selected>2</option><option>3</option></select></label>
+        <label class="stp">Max steps<input type="number" id="ln" value="8" min="2" max="15"></label>
+        <label>Lowest pick probability<input type="number" id="lp" value="60" min="40" max="90" step="5"></label>
+      </div>
+      <div class="note info" style="margin-top:12px">Bookmaker odds here are <b>estimates</b> (the model's fair odds minus a typical 6% margin). Type in the odds your bookmaker actually offers and the ladder recalculates. If a step's real odds come in lower, shorten the ladder or bank earlier.</div>
+      <div id="lres"></div>
+    </div>
+  </section>
+  <section id="v-compound" class="hide">
+    <div class="panel">
+      <h2>Compounding simulator</h2>
+      <p class="sub" style="margin-top:-6px">Plays your plan out thousands of times with random results at the win rate your odds and edge imply, then shows how often it reaches the target and how often it goes broke.</p>
+      <div class="cgrid">
+        <label>Start ($)<input type="number" id="cs" value="200" min="1"></label>
+        <label>Target ($)<input type="number" id="ct" value="100000" min="2"></label>
+        <label>Odds per bet<input type="number" id="co" value="1.50" step="0.05" min="1.05"></label>
+        <label>Bets per day<input type="number" id="cb" value="3" min="1" max="50"></label>
+        <label>Staking<select id="cm"><option value="all">All-in rollover (stake everything)</option><option value="pct" selected>Fixed % of bankroll</option></select></label>
+        <label id="cpw">Stake % of bankroll<input type="number" id="cp" value="5" min="0.5" max="100" step="0.5"></label>
+      </div>
+      <div style="margin:14px 0 6px"><b>Your edge over the bookmaker: <span class="mono" id="cev"></span></b></div>
+      <input type="range" id="ce" min="-8" max="8" step="0.5" value="-5" style="width:100%">
+      <div class="row sub" style="justify-content:space-between"><span>−8%</span><span>−5% ≈ normal bookmaker margin</span><span>0 = break-even</span><span>+3% = very skilled</span><span>+8%</span></div>
+      <div class="row" style="margin-top:12px"><button class="btn pri" id="crun">Run 3,000 simulations</button><span class="sub" id="cinfo"></span></div>
+      <div id="cres" style="margin-top:14px"></div>
+    </div>
+  </section>
+  <section id="v-record" class="hide">
+    <div class="panel">
+      <h2>How the model did on past matches</h2>
+      <p class="sub" style="margin-top:-6px">Walk-forward test: before each block of matches the model was refitted using only results available on that date, and then scored against the real outcomes. It never saw the future.</p>
+      <div id="rec"></div>
+    </div>
+  </section>
+</main>
+
+<aside class="slip">
+  <div class="panel">
+    <h2>Bet slip builder</h2>
+    <div class="sub" style="margin-bottom:6px">Add picks with <b>+</b>. Enter your bookmaker's odds to see whether each leg, and the whole slip, has value.</div>
+    <div id="legs"></div>
+    <div id="totals"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="clear">Clear</button><button class="btn" id="copy">Copy slip</button><span class="sub" id="copied"></span></div>
+  </div>
+</aside>
+</div>
+</div>
+
+<script>
+const DATA = /*DATA*/;
+const MAXG = 10;
+const MK_LABEL = {H:'Home win',D:'Draw',A:'Away win',HD:'1X (home or draw)',DA:'X2 (draw or away)',HA:'12 (no draw)',
+ 'O0.5':'Over 0.5','O1.5':'Over 1.5','O2.5':'Over 2.5','O3.5':'Over 3.5','O4.5':'Over 4.5',
+ 'U0.5':'Under 0.5','U1.5':'Under 1.5','U2.5':'Under 2.5','U3.5':'Under 3.5','U4.5':'Under 4.5',BTTS:'Both teams score',NBTTS:'BTTS: No'};
+const PICKABLE = ['H','D','A','HD','DA','HA','O1.5','U1.5','O2.5','U2.5','O3.5','U3.5','BTTS','NBTTS'];
+let comp = (DATA.comps.find(c=>c.fixtures.length)||DATA.comps[0]).id, view = 'fixtures', slip = []; const openFx = new Set();
+try{ slip = JSON.parse(localStorage.getItem('mp_slip')||'[]'); }catch(e){}
+const saveSlip = ()=>{ try{localStorage.setItem('mp_slip',JSON.stringify(slip))}catch(e){} };
+const C = id => DATA.comps.find(c=>c.id===id);
+const pct = p => (p*100).toFixed(p>=0.995||p<0.005?1:0)+'%';
+const fair = p => p>0 ? (1/p).toFixed(2) : '—';
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const short = s => s.replace(/ (FC|AFC|CF|SC)$/,'').replace(/^(FC|AFC|SSC|AC|AS|RC|SV|VfB|VfL|TSG|1\. FC|SS) /, m=>m);
+
+// ----- model math (mirrors the Python) -----
+function pois(k,l){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
+function matrix(lh,la,rho){
+  const M=[];let s=0;
+  for(let i=0;i<=MAXG;i++){M.push([]);for(let j=0;j<=MAXG;j++){let v=pois(i,lh)*pois(j,la);
+    if(i==0&&j==0)v*=1-lh*la*rho; else if(i==0&&j==1)v*=1+lh*rho; else if(i==1&&j==0)v*=1+la*rho; else if(i==1&&j==1)v*=1-rho;
+    M[i].push(v);s+=v}}
+  for(const r of M)for(let j=0;j<r.length;j++)r[j]/=s; return M;
+}
+function markets(M){
+  const o={H:0,D:0,A:0,BTTS:0,xg_h:0,xg_a:0};const lines=[0.5,1.5,2.5,3.5,4.5];lines.forEach(l=>o['O'+l]=0);const sc=[];
+  for(let i=0;i<=MAXG;i++)for(let j=0;j<=MAXG;j++){const p=M[i][j];
+    if(i>j)o.H+=p;else if(i==j)o.D+=p;else o.A+=p; if(i>0&&j>0)o.BTTS+=p;
+    lines.forEach(l=>{if(i+j>l)o['O'+l]+=p}); o.xg_h+=i*p;o.xg_a+=j*p; if(i<6&&j<6)sc.push([i,j,p]);}
+  o.HD=o.H+o.D;o.DA=o.D+o.A;o.HA=o.H+o.A; sc.sort((a,b)=>b[2]-a[2]); o.scores=sc.slice(0,5); return o;
+}
+function predict(c,home,away,neutral){
+  const r=c.ratings, h=r[home]||[0,0], a=r[away]||[0,0];
+  const lh=Math.exp(c.mu+h[0]-a[1]+(neutral?0:c.ha)), la=Math.exp(c.mu+a[0]-h[1]);
+  return markets(matrix(lh,la,c.rho));
+}
+function full(p){ const q={...p}; [0.5,1.5,2.5,3.5,4.5].forEach(l=>q['U'+l]=1-p['O'+l]); q.NBTTS=1-p.BTTS; return q; }
+function bestPick(p){ const q=full(p); let best=null;
+  // "safest" = highest-probability selection, but skip near-certain trivial lines (Over 0.5) which bookmakers price ~1.05
+  for(const k of PICKABLE){ if(!best||q[k]>q[best]) best=k; } return [best,q[best]]; }
+
+// ----- rendering -----
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = DATA.comps.map(c=>`<button class="tab ${c.id===comp?'on':''}" data-c="${c.id}">${esc(c.name)} <span class="sub" style="color:inherit;opacity:.7">${c.fixtures.length}</span></button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{comp=b.dataset.c;render()});
+}
+function formHTML(f){return f?`<span class="form">${[...f].map(x=>`<i class="${x}">${x}</i>`).join('')}</span>`:''}
+function inSlip(key){return slip.some(s=>s.key===key)}
+function mkBtn(fxid,k,p,label){
+  const key=fxid+'|'+k;
+  return `<div class="mk"><div><div class="n">${esc(label||MK_LABEL[k])}</div><div><span class="v mono">${pct(p)}</span> <span class="fo mono">@ ${fair(p)}</span></div></div><button class="add ${inSlip(key)?'in':''}" data-key="${esc(key)}" data-k="${k}" data-p="${p}" title="Add to slip">${inSlip(key)?'✓':'+'}</button></div>`;
+}
+function detailHTML(fxid,p,home,away){
+  const q=full(p);
+  return `<div class="sec">Match result</div><div class="mkts">${mkBtn(fxid,'H',q.H,short(home)+' win')}${mkBtn(fxid,'D',q.D)}${mkBtn(fxid,'A',q.A,short(away)+' win')}</div>
+  <div class="sec">Double chance</div><div class="mkts">${mkBtn(fxid,'HD',q.HD,short(home)+' or draw')}${mkBtn(fxid,'DA',q.DA,short(away)+' or draw')}${mkBtn(fxid,'HA',q.HA,'Either team wins')}</div>
+  <div class="sec">Total goals</div><div class="mkts">${['1.5','2.5','3.5'].map(l=>mkBtn(fxid,'O'+l,q['O'+l])+mkBtn(fxid,'U'+l,q['U'+l])).join('')}</div>
+  <div class="sec">Both teams to score</div><div class="mkts">${mkBtn(fxid,'BTTS',q.BTTS,'BTTS: Yes')}${mkBtn(fxid,'NBTTS',q.NBTTS)}</div>
+  <div class="sec">Expected goals · most likely scores</div>
+  <div class="row"><span class="mono">${short(home)} ${q.xg_h.toFixed(2)} – ${q.xg_a.toFixed(2)} ${short(away)}</span>
+  <div class="scores">${q.scores.map(s=>`<span class="mono">${s[0]}-${s[1]} · ${pct(s[2])}</span>`).join('')}</div></div>`;
+}
+function fixtureCard(c,f,i){
+  const id=c.id+'#'+i, p=f.p, [bk,bp]=bestPick(p);
+  const bar=`<div class="bar"><div style="width:${p.H*100}%;background:var(--h)">${p.H>.12?'1 '+pct(p.H):''}</div><div style="width:${p.D*100}%;background:var(--d)">${p.D>.12?'X '+pct(p.D):''}</div><div style="width:${p.A*100}%;background:var(--a)">${p.A>.12?'2 '+pct(p.A):''}</div></div>`;
+  return `<div class="fx ${openFx.has(id)?'open':''}" data-id="${id}"><div class="fxhead"><div>
+    <div class="teams">${esc(short(f.home))}${formHTML(f.form_h)} <span class="sub">v</span> ${esc(short(f.away))}${formHTML(f.form_a)}</div>
+    <div class="meta">${esc(f.date)} ${esc(f.time||'')} · ${esc(f.round)}<span class="conf ${p.conf}">${p.conf} data</span></div>${bar}</div>
+    <div class="best"><div class="lbl">Safest pick</div><div class="pk">${esc(labelFor(bk,f))}</div><div class="pr mono">${pct(bp)}</div><div class="meta mono">fair ${fair(bp)}</div></div></div>
+    <div class="detail">${detailHTML(id,p,f.home,f.away)}</div></div>`;
+}
+function labelFor(k,f){ if(k==='H')return short(f.home)+' win'; if(k==='A')return short(f.away)+' win'; if(k==='HD')return short(f.home)+' or draw'; if(k==='DA')return short(f.away)+' or draw'; return MK_LABEL[k]; }
+function renderFixtures(){
+  const c=C(comp);
+  document.getElementById('stale').innerHTML = `<div class="note ${c.stale?'':'info'}"><b>Data through ${c.data_through}.</b> ${esc(c.stale_note)}</div>`;
+  document.getElementById('fxlist').innerHTML = c.fixtures.length ? c.fixtures.map((f,i)=>fixtureCard(c,f,i)).join('') : '<div class="empty">No fixtures in the next two weeks.</div>';
+  document.querySelectorAll('.fxhead').forEach(h=>h.onclick=()=>{const el=h.parentElement,id=el.dataset.id;el.classList.toggle('open');el.classList.contains('open')?openFx.add(id):openFx.delete(id);});
+  bindAdds(document.getElementById('fxlist'));
+}
+function fxLookup(id){ const [cid,i]=id.split('#'); const c=C(cid); return [c,c.fixtures[+i]]; }
+function bindAdds(root){
+  root.querySelectorAll('.add').forEach(b=>b.onclick=e=>{e.stopPropagation(); toggleLeg(b.dataset.key,b.dataset.k,+b.dataset.p);});
+}
+function toggleLeg(key,k,p){
+  const i=slip.findIndex(s=>s.key===key);
+  if(i>=0){slip.splice(i,1)} else {
+    const fxid=key.split('|')[0];
+    let title;
+    if(fxid.startsWith('custom:')){const [,h,a]=fxid.split(':');title=short(h)+' v '+short(a);}
+    else {const [,f]=fxLookup(fxid); title=short(f.home)+' v '+short(f.away);}
+    // one selection per match: legs from the same match are correlated, so multiplying them misprices the slip
+    slip=slip.filter(s=>s.key.split('|')[0]!==fxid);
+    const label = fxid.startsWith('custom:') ? customLabel(k,fxid) : labelFor(k,fxLookup(fxid)[1]);
+    slip.push({key,k,p,title,label,odds:''});
+  }
+  saveSlip(); render();
+}
+function customLabel(k,fxid){const [,h,a]=fxid.split(':');return labelFor(k,{home:h,away:a});}
+function renderSlip(){
+  const L=document.getElementById('legs'), T=document.getElementById('totals');
+  if(!slip.length){L.innerHTML='<div class="empty">No picks yet. Open a fixture and tap + on any market.</div>';T.innerHTML='';return;}
+  L.innerHTML=slip.map((s,i)=>{const o=parseFloat(s.odds); const ev=o>1?s.p*o-1:null;
+    return `<div class="leg"><div><div class="t">${esc(s.label)}</div><div class="m">${esc(s.title)} · model ${pct(s.p)} · fair ${fair(s.p)}</div>
+    ${ev!==null?`<div class="edge ${ev>=0?'pos':'neg'}">${ev>=0?'Value':'No value'}: ${(ev*100).toFixed(1)}% expected return</div>`:''}</div>
+    <div style="text-align:right"><button class="x" data-i="${i}" title="Remove">×</button><br><input type="number" step="0.01" min="1.01" placeholder="odds" value="${esc(s.odds)}" data-i="${i}"></div></div>`}).join('');
+  L.querySelectorAll('.x').forEach(b=>b.onclick=()=>{slip.splice(+b.dataset.i,1);saveSlip();render()});
+  L.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{slip[+inp.dataset.i].odds=inp.value;saveSlip();renderSlip()});
+  const P=slip.reduce((a,s)=>a*s.p,1); const haveOdds=slip.every(s=>parseFloat(s.odds)>1);
+  const O=haveOdds?slip.reduce((a,s)=>a*parseFloat(s.odds),1):null; const EV=haveOdds?P*O-1:null;
+  let v;
+  if(!haveOdds) v=`<div class="verdict note info" style="margin:12px 0 0">Enter the bookmaker's odds for every leg to check value.</div>`;
+  else if(EV>=0.03) v=`<div class="verdict" style="background:#0f2a1f;border:1px solid #1f5a3f">The model rates this slip as <b class="pos">+${(EV*100).toFixed(1)}%</b> expected return. That only holds if the model is right where it disagrees with the bookmaker.</div>`;
+  else if(EV>=0) v=`<div class="verdict" style="background:#2a2410;border:1px solid #5a4a1d">Roughly break-even (${(EV*100).toFixed(1)}%). There isn't enough edge to cover the model's error.</div>`;
+  else v=`<div class="verdict" style="background:#2b1414;border:1px solid #5a2b2b">Negative value: <b class="neg">${(EV*100).toFixed(1)}%</b> expected return. The odds are shorter than the model's fair price.</div>`;
+  T.innerHTML=`<div class="tot"><span>Legs</span><b class="mono">${slip.length}</b>
+   <span>Chance the whole slip wins (model)</span><b class="mono">${pct(P)}</b>
+   <span>Fair combined odds</span><b class="mono">${fair(P)}</b>
+   ${haveOdds?`<span>Your combined odds</span><b class="mono">${O.toFixed(2)}</b>`:''}
+   <span>Lose rate</span><b class="mono">${pct(1-P)}</b></div>${v}
+   ${slip.length>=4&&P<0.5?`<div class="sub" style="margin-top:8px">Each extra leg multiplies in another chance to lose. Even 5 picks at 85% each come in only ${pct(Math.pow(.85,5))} of the time.</div>`:''}`;
+}
+function renderFinder(){
+  const min=+document.getElementById('minp').value/100; document.getElementById('minpv').textContent=Math.round(min*100)+'%';
+  const comps=document.getElementById('allcomps').checked?DATA.comps:[C(comp)]; const rows=[];
+  comps.forEach(c=>c.fixtures.forEach((f,i)=>{const q=full(f.p);const id=c.id+'#'+i;
+    PICKABLE.forEach(k=>{if(q[k]>=min&&q[k]<0.97)rows.push({c,f,id,k,p:q[k]})})}));
+  rows.sort((a,b)=>b.p-a.p);
+  document.getElementById('findtb').innerHTML=rows.slice(0,80).map(r=>{const key=r.id+'|'+r.k;
+    return `<tr><td>${esc(short(r.f.home))} v ${esc(short(r.f.away))}<div class="meta">${esc(r.c.name)} · ${esc(r.f.date)}${r.c.stale?' · stale data':''}</div></td><td>${esc(labelFor(r.k,r.f))}</td><td class="r mono">${pct(r.p)}</td><td class="r mono">${fair(r.p)}</td>
+    <td><button class="add ${inSlip(key)?'in':''}" data-key="${esc(key)}" data-k="${r.k}" data-p="${r.p}">${inSlip(key)?'✓':'+'}</button></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">Nothing above this threshold.</td></tr>';
+  bindAdds(document.getElementById('findtb'));
+}
+function renderCustom(){
+  const c=C(comp), teams=Object.keys(c.ratings).sort();
+  const ch=document.getElementById('ch'), ca=document.getElementById('ca');
+  if(ch.dataset.comp!==comp){
+    const opts=teams.map(t=>`<option>${esc(t)}</option>`).join(''); ch.innerHTML=opts; ca.innerHTML=opts; ch.dataset.comp=comp;
+    const f=c.fixtures[0]; if(f){ch.value=f.home;ca.value=f.away}else{ca.selectedIndex=1}
+  }
+  document.getElementById('neutwrap').classList.toggle('hide',!c.neutral_option);
+  const h=ch.value,a=ca.value,n=c.neutral_option&&document.getElementById('neut').checked;
+  if(h===a){document.getElementById('cout').innerHTML='<div class="empty">Pick two different teams.</div>';return}
+  const p=predict(c,h,a,n); const id=`custom:${h}:${a}`;
+  document.getElementById('cout').innerHTML=`<div class="bar" style="height:28px"><div style="width:${p.H*100}%;background:var(--h)">1 ${pct(p.H)}</div><div style="width:${p.D*100}%;background:var(--d)">X ${pct(p.D)}</div><div style="width:${p.A*100}%;background:var(--a)">2 ${pct(p.A)}</div></div>${detailHTML(id,p,h,a)}`;
+  bindAdds(document.getElementById('cout'));
+}
+function renderRecord(){
+  const B=DATA.backtest; const sets=[B.euro,B.clubs,B.bra,B.intl_comp,B.intl_all].filter(Boolean);
+  const calTable=s=>`<table><thead><tr><th>Model said</th><th class="r">Picks</th><th class="r">Avg predicted</th><th class="r">Actually won</th><th style="width:38%"></th></tr></thead><tbody>${s.calibration.map(c=>`<tr><td>${c.bin}</td><td class="r mono">${c.n.toLocaleString()}</td><td class="r mono">${pct(c.predicted)}</td><td class="r mono">${pct(c.actual)}</td>
+   <td><div style="position:relative;height:10px;background:var(--bg);border-radius:5px"><div style="position:absolute;left:0;top:0;bottom:0;width:${c.actual*100}%;background:var(--accent);border-radius:5px"></div><div style="position:absolute;left:${c.predicted*100}%;top:-3px;bottom:-3px;width:2px;background:var(--warn)"></div></div></td></tr>`).join('')}</tbody></table>`;
+  document.getElementById('rec').innerHTML=sets.map(s=>`
+   <h2 style="margin-top:18px">${esc(s.name)} <span class="sub">· ${s.n.toLocaleString()} matches tested</span></h2>
+   <div class="kpis">
+    <div class="kpi"><div class="k">1X2 favourite correct</div><div class="v mono">${pct(s.acc_1x2)}</div><div class="s">picking the most likely result</div></div>
+    <div class="kpi"><div class="k">Over/Under 2.5 correct</div><div class="v mono">${pct(s.acc_o25)}</div><div class="s">vs ${pct(s.base_o25)} always picking the commoner side</div></div>
+    <div class="kpi"><div class="k">BTTS correct</div><div class="v mono">${pct(s.acc_btts)}</div><div class="s">vs ${pct(s.base_btts)} baseline: little edge</div></div>
+    <div class="kpi"><div class="k">Picks rated 80%+</div><div class="v mono">${pct(s.picks80_hit)}</div><div class="s">won, vs ${pct(s.picks80_pred)} predicted (${s.picks80_n.toLocaleString()} picks)</div></div>
+   </div>
+   <div class="sec">Calibration: when the model says X%, does it happen X% of the time? (yellow tick = predicted, green bar = actual)</div>${calTable(s)}`).join('')+
+  `<div class="note" style="margin-top:18px"><b>What this does and doesn't prove.</b> The probabilities are honest: picks rated 80% won about 80% of the time. That isn't the same as making money. Bookmakers price these matches at least as accurately and then add a margin, so on average model-backed bets still lose. The edge appears only on individual picks where the bookmaker's odds are longer than the fair odds here. Use the slip builder to check that before betting.${DATA.comps.some(c=>c.stale)?' Some leagues are missing recent results (see the note on each tab), so they are weaker right now than this test suggests.':''}</div>`;
+}
+
+
+// ----- weekend ladder -----
+const ladderOdds={}; const MARGIN=0.06;
+function kickoff(f){const tm=(f.time||'').match(/(\d{1,2}):(\d{2})/);return Date.parse(f.date+'T'+(tm?tm[1].padStart(2,'0')+':'+tm[2]:'12:00')+':00Z')}
+function weekendKey(d){const dt=new Date(d+'T12:00:00Z');const back=(dt.getUTCDay()+5)%7;dt.setUTCDate(dt.getUTCDate()-back);return dt.toISOString().slice(0,10)}
+function ladderPool(){const pool=[];const sel=(document.getElementById('lc')||{}).value||'all';DATA.comps.filter(c=>c.id!=='intl'&&(sel==='all'||(sel==='europe')===(c.id==='ucl'||c.id==='uel'))).forEach(c=>c.fixtures.forEach((f,i)=>pool.push({c,f,i,id:c.id+'#'+i,ko:kickoff(f),wk:weekendKey(f.date)})));return pool}
+function fmtKo(ms){return new Date(ms).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function initLadder(){const sel=document.getElementById('lw');const keep=sel.value;
+  const pool=ladderPool().filter(x=>x.ko>Date.now());const wks=[...new Set(pool.map(x=>x.wk))].sort();
+  const o={weekday:'short',day:'numeric',month:'short'};
+  sel.innerHTML=`<option value="next4">Next 4 days</option>`+wks.map(w=>{const ks=pool.filter(x=>x.wk===w).map(x=>x.ko);const a=new Date(Math.min(...ks)),b=new Date(Math.max(...ks));
+    return `<option value="${w}">${a.toLocaleDateString(undefined,o)} – ${b.toLocaleDateString(undefined,o)}</option>`}).join('');
+  if(keep==='next4'||wks.includes(keep))sel.value=keep;}
+function legOdds(l){const v=parseFloat(ladderOdds[l.key]);return v>1?v:l.est}
+function buildLadder(){
+  initLadder();
+  const wk=lw.value,stake=+ls.value,target=+lo.value,maxL=+ll.value,maxS=+ln.value,minP=+lp.value/100;
+  const fx=ladderPool().filter(x=>(wk==='next4'?x.ko<Date.now()+4*864e5:x.wk===wk)&&x.ko>Date.now()).sort((a,b)=>a.ko-b.ko);
+  const cands=new Map();
+  fx.forEach(x=>{const q=full(x.f.p);const list=PICKABLE.filter(k=>k!=='D'&&q[k]>=minP&&q[k]<=0.93)
+    .map(k=>({key:x.id+'|'+k,k,p:q[k],est:Math.max(1.01,+(1/(q[k]*(1+MARGIN))).toFixed(2)),x}))
+    .sort((a,b)=>b.p-a.p).slice(0,3); if(list.length)cands.set(x.id,list)});
+  const steps=[];let ready=-Infinity;const used=new Set();
+  while(steps.length<maxS){
+    const avail=fx.filter(x=>x.ko>=ready&&!used.has(x.id)&&cands.has(x.id)); if(!avail.length)break;
+    let best=null;
+    for(const span of [3,6,12,72]){
+      const win=avail.filter(x=>x.ko<=avail[0].ko+span*3600e3); const C=win.flatMap(x=>cands.get(x.id));
+      const consider=combo=>{if(new Set(combo.map(l=>l.x.id)).size<combo.length)return;const o=combo.reduce((a,l)=>a*legOdds(l),1);if(o<target)return;
+        const p=combo.reduce((a,l)=>a*l.p,1);if(!best||p>best.p+1e-9||(Math.abs(p-best.p)<1e-9&&o<best.o))best={legs:combo,p,o}};
+      for(let i=0;i<C.length;i++){consider([C[i]]);if(maxL<2)continue;
+        for(let j=i+1;j<C.length;j++){consider([C[i],C[j]]);if(maxL<3)continue;
+          for(let k=j+1;k<C.length;k++)consider([C[i],C[j],C[k]])}}
+      if(best)break;}
+    if(!best)break;
+    best.legs.forEach(l=>used.add(l.x.id)); best.end=Math.max(...best.legs.map(l=>l.x.ko))+115*60e3; ready=best.end; steps.push(best);
+  }
+  const out=document.getElementById('lres');
+  if(!steps.length){out.innerHTML='<div class="empty">No upcoming games fit these settings this weekend. Try lower target odds or a lower minimum probability.</div>';return}
+  let bank=stake,reach=1;const rows=[];
+  steps.forEach((s,n)=>{s.o=s.legs.reduce((a,l)=>a*legOdds(l),1);reach*=s.p;bank*=s.o;s.reach=reach;s.bank=bank});
+  const total=steps.reduce((a,s)=>a*s.o,1), pAll=steps[steps.length-1].reach, ev=pAll*total-1;
+  out.innerHTML=`<div class="kpis" style="margin-top:14px">
+     <div class="kpi"><div class="k">Steps found</div><div class="v mono">${steps.length}</div><div class="s">${steps.reduce((a,s)=>a+s.legs.length,0)} picks across ${new Set(steps.flatMap(s=>s.legs.map(l=>l.x.c.name))).size} leagues</div></div>
+     <div class="kpi"><div class="k">Total ladder odds</div><div class="v mono">${total.toFixed(2)}</div><div class="s">$${stake} → $${(stake*total).toLocaleString(undefined,{maximumFractionDigits:0})} if every step wins</div></div>
+     <div class="kpi"><div class="k">Chance to finish the ladder</div><div class="v mono ${pAll<0.2?'neg':''}">${pct(pAll)}</div><div class="s">model probability</div></div>
+     <div class="kpi"><div class="k">Expected return, full ladder</div><div class="v mono ${ev>=0?'pos':'neg'}">${(ev*100).toFixed(1)}%</div><div class="s">at the odds shown</div></div></div>
+   ${steps.map((s,n)=>`<div class="step"><div class="stephead"><div class="stepn">${n+1}</div>
+     <div><b>${fmtKo(Math.min(...s.legs.map(l=>l.x.ko)))}</b> <span class="sub">· settles ≈ ${fmtKo(s.end).split(', ').pop()}</span><div class="meta">Step odds <b class="mono">${s.o.toFixed(2)}</b> · wins ${pct(s.p)} · chance of getting here and winning <b class="mono">${pct(s.reach)}</b></div></div>
+     <div style="text-align:right"><div class="meta">Bankroll if won</div><b class="mono" style="font-size:16px">$${s.bank.toLocaleString(undefined,{maximumFractionDigits:2})}</b></div></div>
+     ${s.legs.map(l=>`<div class="lleg"><div><b>${esc(labelFor(l.k,l.x.f))}</b><div class="meta">${esc(short(l.x.f.home))} v ${esc(short(l.x.f.away))} · ${esc(l.x.c.name)} · ${fmtKo(l.x.ko)}</div></div>
+       <div class="mono" title="model probability">${pct(l.p)}</div><div class="meta mono" title="fair odds">fair ${fair(l.p)}</div>
+       <input type="number" step="0.01" min="1.01" data-key="${esc(l.key)}" value="${ladderOdds[l.key]||''}" placeholder="${l.est.toFixed(2)}" title="your bookmaker's odds"></div>`).join('')}</div>`).join('')}
+   <div class="sec" style="margin-top:16px">Where to stop: chance and payout at each step</div>
+   <table><thead><tr><th>Bank after step</th><th class="r">Chance you get there</th><th class="r">You'd have</th><th class="r">Expected value</th></tr></thead><tbody>
+   ${steps.map((s,n)=>`<tr><td>Step ${n+1}</td><td class="r mono">${pct(s.reach)}</td><td class="r mono">$${s.bank.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td class="r mono ${s.reach*s.bank>=stake?'pos':'neg'}">$${(s.reach*s.bank).toFixed(2)}</td></tr>`).join('')}
+   </tbody></table>
+   <div class="verdict note" style="margin-top:12px">Expected value is what each choice is worth on average for your $${stake}. ${ev<0?'At estimated bookmaker odds it drops with every step, because each step adds the bookmaker\'s margin. The ladder only pays off on average where the real odds beat the fair odds.':'At these odds the model rates the ladder as positive value. That holds only if its probabilities are right.'} Most ladders end at the first or second losing step, so only stake money you're comfortable losing.</div>`;
+  out.querySelectorAll('input[data-key]').forEach(inp=>inp.onchange=()=>{ladderOdds[inp.dataset.key]=inp.value;buildLadderView()});
+}
+
+function buildAcca(){
+  initLadder();
+  const wk=lw.value,stake=+ls.value,N=Math.max(2,+lk.value),target=+lt.value,minP=+lp.value/100;
+  const fx=ladderPool().filter(x=>(wk==='next4'?x.ko<Date.now()+4*864e5:x.wk===wk)&&x.ko>Date.now());
+  const per=fx.map(x=>{const q=full(x.f.p);return PICKABLE.filter(k=>k!=='D'&&q[k]>=minP&&q[k]<=0.95)
+    .map(k=>({key:x.id+'|'+k,k,p:q[k],est:Math.max(1.01,+(1/(q[k]*(1+MARGIN))).toFixed(2)),x}))}).filter(l=>l.length);
+  const out=document.getElementById('lres');
+  if(per.length<N){out.innerHTML=`<div class="empty">Only ${per.length} matches have picks above ${Math.round(minP*100)}% this weekend. Lower the minimum probability or use fewer matches.</div>`;return}
+  // choose one pick per match and N matches: maximise sum(log p) + lam*sum(log odds); raise lam until total odds reach the target
+  const pickSet=lam=>{const best=per.map(list=>list.reduce((b,l)=>{const s=Math.log(l.p)+lam*Math.log(legOdds(l));return !b||s>b.s?{l,s}:b},null));
+    best.sort((a,b)=>b.s-a.s);const legs=best.slice(0,N).map(b=>b.l);return {legs,o:legs.reduce((a,l)=>a*legOdds(l),1)}};
+  let sel=pickSet(0);
+  if(sel.o<target){let lo_=0,hi_=1;while(pickSet(hi_).o<target&&hi_<64)hi_*=2;
+    if(pickSet(hi_).o<target){sel=pickSet(hi_)}else{for(let i=0;i<30;i++){const m=(lo_+hi_)/2;pickSet(m).o>=target?hi_=m:lo_=m}sel=pickSet(hi_)}}
+  const legs=sel.legs.sort((a,b)=>a.x.ko-b.x.ko);
+  let O=1,P=1;const rows=legs.map((l,i)=>{O*=legOdds(l);P*=l.p;return {l,O,P}});
+  const ev=P*O-1, reached=O>=target;
+  out.innerHTML=`<div class="kpis" style="margin-top:14px">
+    <div class="kpi"><div class="k">Total odds</div><div class="v mono">${O.toFixed(2)}</div><div class="s">${reached?'target '+target+' reached':'max possible with these settings'}</div></div>
+    <div class="kpi"><div class="k">Payout</div><div class="v mono">$${(stake*O).toLocaleString(undefined,{maximumFractionDigits:2})}</div><div class="s">from $${stake}</div></div>
+    <div class="kpi"><div class="k">Chance all ${N} win</div><div class="v mono ${P<0.2?'neg':''}">${pct(P)}</div><div class="s">≈ 1 in ${Math.max(1,Math.round(1/P))}</div></div>
+    <div class="kpi"><div class="k">Expected return</div><div class="v mono ${ev>=0?'pos':'neg'}">${(ev*100).toFixed(1)}%</div><div class="s">at the odds shown</div></div></div>
+   <table style="margin-top:6px"><thead><tr><th>#</th><th>Pick</th><th class="r">Model</th><th class="r">Odds</th><th class="r">Total odds</th><th class="r">Slip still alive</th></tr></thead><tbody>
+   ${rows.map((r,i)=>`<tr><td class="mono">${i+1}</td><td><b>${esc(labelFor(r.l.k,r.l.x.f))}</b><div class="meta">${esc(short(r.l.x.f.home))} v ${esc(short(r.l.x.f.away))} · ${esc(r.l.x.c.name)} · ${fmtKo(r.l.x.ko)}</div></td>
+     <td class="r mono">${pct(r.l.p)}<div class="meta">fair ${fair(r.l.p)}</div></td>
+     <td class="r"><input type="number" step="0.01" min="1.01" data-key="${esc(r.l.key)}" value="${ladderOdds[r.l.key]||''}" placeholder="${r.l.est.toFixed(2)}" style="width:66px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font:inherit"></td>
+     <td class="r mono"><b>${r.O.toFixed(2)}</b></td><td class="r mono">${pct(r.P)}</td></tr>`).join('')}
+   </tbody></table>
+   <div class="row" style="margin-top:12px"><button class="btn pri" id="lslip">Send all ${N} to the bet slip</button><span class="sub">Then type in your real odds there.</span></div>
+   <div class="verdict note" style="margin-top:12px">The "slip still alive" column shows the catch: each match added multiplies in another chance to lose. ${N} picks that each win ${pct(Math.pow(P,1/N))} of the time on average all come in only ${pct(P)} of the time. ${ev<0?'At estimated bookmaker odds the slip loses '+Math.abs(ev*100).toFixed(0)+'% on average, because every leg adds the bookmaker\'s margin. Fewer, stronger legs keep more of your money.':'The model rates this slip as positive value at these odds. That holds only if its probabilities are right.'}</div>`;
+  out.querySelectorAll('input[data-key]').forEach(inp=>inp.onchange=()=>{ladderOdds[inp.dataset.key]=inp.value;buildAcca()});
+  document.getElementById('lslip').onclick=()=>{legs.forEach(l=>{const fxid=l.x.id;slip=slip.filter(s=>s.key.split('|')[0]!==fxid);
+    slip.push({key:l.key,k:l.k,p:l.p,title:short(l.x.f.home)+' v '+short(l.x.f.away),label:labelFor(l.k,l.x.f),odds:ladderOdds[l.key]||''})});saveSlip();renderSlip();};
+}
+function buildLadderView(){
+  const acca=lm.value==='acca';
+  document.querySelectorAll('#v-ladder .acc').forEach(e=>e.classList.toggle('hide',!acca));
+  document.querySelectorAll('#v-ladder .stp').forEach(e=>e.classList.toggle('hide',acca));
+  document.getElementById('ldesc').textContent=acca?'Picks the best matches for the week across the competitions you choose and stacks them into one slip. Each match gets its highest-probability pick, swapped for longer-odds picks only as far as needed to reach your target total odds.':'Builds a chain of bets in kick-off order. Each step only uses games that start after the previous step has finished, so you can roll the winnings forward or stop and keep them.';
+  acca?buildAcca():buildLadder();
+}
+// ----- compounding simulator -----
+function runCompound(){
+  const S=+cs.value,T=+ct.value,o=+co.value,bpd=Math.max(1,+cb.value),mode=cm.value,f=mode==='all'?1:(+cp.value/100),edge=+ce.value/100;
+  const out=document.getElementById('cres');
+  if(!(S>0&&T>S&&o>1.01&&f>0&&f<=1)){out.innerHTML='<div class="empty">Check the inputs.</div>';return}
+  const p=Math.min(0.999,(1+edge)/o), RUNS=3000, MAXB=20000, BUST=Math.min(1,S*0.005);
+  const win=1+f*(o-1), lose=1-f; let reached=0,bust=0,stuck=0; const hits=[]; const paths=[];
+  for(let r=0;r<RUNS;r++){let b=S,i=0;const keep=r<40,path=keep?[b]:null;
+    for(;i<MAXB;i++){b*=Math.random()<p?win:lose; if(keep&&i<3000)path.push(b); if(b>=T){reached++;hits.push(i+1);break} if(b<BUST||b===0){bust++;break}}
+    if(i===MAXB)stuck++; if(keep)paths.push(path);}
+  hits.sort((a,b)=>a-b); const med=hits.length?hits[Math.floor(hits.length/2)]:null;
+  const g=p*Math.log(win)+(1-p)*(lose>0?Math.log(lose):-Infinity);
+  const kelly=edge/(o-1);
+  const allInN=Math.ceil(Math.log(T/S)/Math.log(o)), allInP=Math.pow(p,allInN);
+  const days=n=>{const d=n/bpd;return d<60?Math.round(d)+' days':d<730?(d/30.4).toFixed(1)+' months':(d/365).toFixed(1)+' years'};
+  let verdict;
+  if(edge<=0) verdict=`<div class="verdict" style="background:#2b1414;border:1px solid #5a2b2b">With ${edge<0?'a negative':'no'} edge, every bet loses money on average, so compounding speeds up losing. More bets means a surer loss. The only way to hit the target is a lucky streak early on.</div>`;
+  else if(f>kelly*2) verdict=`<div class="verdict" style="background:#2a2410;border:1px solid #5a4a1d">Your stake is more than twice the Kelly stake (${(kelly*100).toFixed(1)}% here). Above that, even a real edge shrinks your bankroll over time, so you lose despite being right.</div>`;
+  else verdict=`<div class="verdict" style="background:#0f2a1f;border:1px solid #1f5a3f">This only works if you really keep a ${(edge*100).toFixed(1)}% edge on every single bet, for ${med?med.toLocaleString():'thousands of'} bets. Bookmakers usually limit or close accounts that win steadily long before that.</div>`;
+  // chart: log-scale bankroll paths
+  const W=760,H=240,maxLen=Math.max(...paths.map(x=>x.length)),lo=Math.log10(Math.max(BUST,1)),hi=Math.log10(T*1.2);
+  const X=i=>40+i/(Math.max(maxLen-1,1))*(W-50), Y=v=>H-20-(Math.log10(Math.max(v,Math.pow(10,lo)))-lo)/(hi-lo)*(H-30);
+  const lines=paths.map(pa=>{const step=Math.max(1,Math.floor(pa.length/300));let d='';for(let i=0;i<pa.length;i+=step)d+=(d?'L':'M')+X(i).toFixed(1)+','+Y(pa[i]).toFixed(1);const end=pa[pa.length-1];
+    return `<path d="${d}" fill="none" stroke="${end>=T?'#3fb68b':end<BUST*1.01?'#f0716b':'#8b98a8'}" stroke-opacity=".55" stroke-width="1.2"/>`}).join('');
+  const ticks=[1,10,100,1000,10000,100000,1000000].filter(v=>Math.log10(v)>=lo&&Math.log10(v)<=hi).map(v=>`<text x="34" y="${Y(v)+4}" fill="#8b98a8" font-size="10" text-anchor="end">$${v>=1000?v/1000+'k':v}</text><line x1="40" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a3441"/>`).join('');
+  const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:var(--bg);border-radius:8px">${ticks}<line x1="40" x2="${W-10}" y1="${Y(T)}" y2="${Y(T)}" stroke="#3fb68b" stroke-dasharray="4 4"/><text x="${W-12}" y="${Y(T)-5}" fill="#3fb68b" font-size="10" text-anchor="end">target</text>${lines}<text x="${W/2}" y="${H-4}" fill="#8b98a8" font-size="10" text-anchor="middle">bets → (40 sample runs; green reached target, red went broke)</text></svg>`;
+  out.innerHTML=`<div class="kpis">
+    <div class="kpi"><div class="k">Reached $${T.toLocaleString()}</div><div class="v mono ${reached/RUNS>=0.5?'pos':'neg'}">${pct(reached/RUNS)}</div><div class="s">${reached.toLocaleString()} of ${RUNS.toLocaleString()} runs</div></div>
+    <div class="kpi"><div class="k">Went broke</div><div class="v mono ${bust/RUNS>0.5?'neg':''}">${pct(bust/RUNS)}</div><div class="s">${stuck?pct(stuck/RUNS)+' still going after 20,000 bets':'bankroll wiped out'}</div></div>
+    <div class="kpi"><div class="k">Bets needed (when it worked)</div><div class="v mono">${med?med.toLocaleString():'—'}</div><div class="s">${med?'≈ '+days(med)+' at '+bpd+'/day':'never reached'}</div></div>
+    <div class="kpi"><div class="k">Win rate per bet</div><div class="v mono">${pct(p)}</div><div class="s">at odds ${o.toFixed(2)}, edge ${(edge*100).toFixed(1)}%</div></div>
+  </div>${svg}${verdict}
+  <div class="sec">Quick reference</div>
+  <table><tbody>
+   <tr><td>All-in rollover at these odds</td><td class="r mono">${allInN} wins in a row · chance ${allInP<0.01?'1 in '+Math.round(1/allInP).toLocaleString():pct(allInP)}</td></tr>
+   <tr><td>Kelly stake (the growth-maximising size)</td><td class="r mono">${kelly>0?(kelly*100).toFixed(1)+'% of bankroll':"don't bet: no edge"}</td></tr>
+   <tr><td>Typical bets to target at this stake</td><td class="r mono">${g>0?Math.round(Math.log(T/S)/g).toLocaleString()+' (≈ '+days(Math.log(T/S)/g)+')':'never: bankroll shrinks on average'}</td></tr>
+  </tbody></table>`;
+  document.getElementById('cinfo').textContent='';
+}
+function render(){
+  renderTabs();
+  ['fixtures','finder','custom','ladder','compound','record'].forEach(v=>document.getElementById('v-'+v).classList.toggle('hide',v!==view));
+  document.getElementById('tabs').classList.toggle('hide',view==='record'||view==='compound'||view==='ladder');
+  if(view==='fixtures')renderFixtures(); if(view==='finder')renderFinder(); if(view==='custom')renderCustom(); if(view==='record')renderRecord(); if(view==='ladder')buildLadderView(); if(view==='compound'&&!document.getElementById('cres').innerHTML)runCompound();
+  renderSlip();
+}
+document.getElementById('gen').textContent=DATA.generated.includes('T')?new Date(DATA.generated).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):DATA.generated;
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.getElementById('minp').oninput=renderFinder; document.getElementById('allcomps').onchange=renderFinder;
+['ch','ca','neut'].forEach(id=>document.getElementById(id).onchange=renderCustom);
+document.getElementById('clear').onclick=()=>{slip=[];saveSlip();render()};
+document.getElementById('copy').onclick=async()=>{
+  const txt=slip.map(s=>`${s.title}: ${s.label} (model ${pct(s.p)}, fair ${fair(s.p)}${s.odds?', odds '+s.odds:''})`).join('\n')+`\nCombined chance: ${pct(slip.reduce((a,s)=>a*s.p,1))}`;
+  try{await navigator.clipboard.writeText(txt);document.getElementById('copied').textContent='Copied'}catch(e){document.getElementById('copied').textContent='Copy blocked here'}
+};
+const cs=document.getElementById('cs'),ct=document.getElementById('ct'),co=document.getElementById('co'),cb=document.getElementById('cb'),cm=document.getElementById('cm'),cp=document.getElementById('cp'),ce=document.getElementById('ce');
+const cevl=()=>{const v=+ce.value;document.getElementById('cev').textContent=(v>0?'+':'')+v+'%'};cevl();
+ce.oninput=cevl; cm.onchange=()=>document.getElementById('cpw').classList.toggle('hide',cm.value==='all');
+document.getElementById('crun').onclick=()=>{document.getElementById('cinfo').textContent='Running…';setTimeout(runCompound,20)};
+[cs,ct,co,cb,cp,ce,cm].forEach(el=>el.addEventListener('change',()=>setTimeout(runCompound,20)));
+const lw=document.getElementById('lw'),ls=document.getElementById('ls'),lo=document.getElementById('lo'),ll=document.getElementById('ll'),ln=document.getElementById('ln'),lp=document.getElementById('lp');
+const lc=document.getElementById('lc'),lm=document.getElementById('lm'),lk=document.getElementById('lk'),lt=document.getElementById('lt');
+[lc,lm,lw,ls,lo,ll,ln,lp,lk,lt].forEach(el=>el.addEventListener('change',buildLadderView));
+render();
+</script>
+</body>
+</html>

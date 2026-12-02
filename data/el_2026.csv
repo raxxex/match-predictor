@@ -1,0 +1,91 @@
+md,date,home,hg,ag,away,time
+1,2026-09-16,Ararat-Armenia,1,4,Sparta Praha,
+1,2026-09-16,Omonia,1,0,Celta,
+1,2026-09-16,Milan,0,2,Benfica,
+1,2026-09-16,Leverkusen,2,0,Celje,
+1,2026-09-16,Hapoel Beer-Sheva,0,0,GNK Dinamo,
+1,2026-09-16,Olympiacos,2,1,Jagiellonia,
+1,2026-09-16,Anderlecht,1,2,Lyon,
+1,2026-09-16,Sturm Graz,0,0,Rennes,
+1,2026-09-16,Sunderland,1,0,AZ Alkmaar,
+1,2026-09-17,OFI Crete,2,0,Hoffenheim,
+1,2026-09-17,Levski Sofia,0,1,Salzburg,
+1,2026-09-17,Beşiktaş,4,1,Marseille,
+1,2026-09-17,Celtic,1,3,Ferencváros,
+1,2026-09-17,Crystal Palace,4,0,Lech Poznań,
+1,2026-09-17,Viktoria Plzeň,0,3,Union SG,
+1,2026-09-17,Juventus,5,0,N.E.C. Nijmegen,
+1,2026-09-17,Lillestrøm,1,2,Torreense,
+1,2026-09-17,Real Sociedad,1,2,Bournemouth,
+2,2026-10-15,Sparta Praha,1,1,Lillestrøm,
+2,2026-10-15,AZ Alkmaar,2,1,Hapoel Beer-Sheva,
+2,2026-10-15,Salzburg,0,4,Milan,
+2,2026-10-15,Lech Poznań,0,4,Leverkusen,
+2,2026-10-15,Celje,0,3,Omonia,
+2,2026-10-15,Lyon,3,2,Crystal Palace,
+2,2026-10-15,Union SG,1,1,Real Sociedad,
+2,2026-10-15,Torreense,1,2,Sunderland,
+2,2026-10-15,Bournemouth,3,0,Sturm Graz,
+2,2026-10-15,Ferencváros,2,1,Viktoria Plzeň,
+2,2026-10-15,GNK Dinamo,1,0,Anderlecht,
+2,2026-10-15,Jagiellonia,3,1,Ararat-Armenia,
+2,2026-10-15,N.E.C. Nijmegen,1,1,Levski Sofia,
+2,2026-10-15,Marseille,0,1,Olympiacos,
+2,2026-10-15,Celta,1,2,Juventus,
+2,2026-10-15,Benfica,4,1,Celtic,
+2,2026-10-15,Rennes,2,1,OFI Crete,
+2,2026-10-15,Hoffenheim,2,3,Beşiktaş,
+3,2026-10-22,Ararat-Armenia,0,4,AZ Alkmaar,
+3,2026-10-22,Ferencváros,4,1,Torreense,
+3,2026-10-22,GNK Dinamo,2,4,N.E.C. Nijmegen,
+3,2026-10-22,Juventus,2,2,Rennes,
+3,2026-10-22,Lech Poznań,1,1,Sunderland,
+3,2026-10-22,OFI Crete,0,2,Leverkusen,
+3,2026-10-22,Union SG,4,0,Hapoel Beer-Sheva,
+3,2026-10-22,Sturm Graz,1,0,Marseille,
+3,2026-10-22,Bournemouth,3,0,Milan,
+3,2026-10-22,Beşiktaş,2,2,Crystal Palace,
+3,2026-10-22,Celtic,1,2,Celta,
+3,2026-10-22,Viktoria Plzeň,1,2,Levski Sofia,
+3,2026-10-22,Jagiellonia,0,3,Anderlecht,
+3,2026-10-22,Lillestrøm,0,6,Real Sociedad,
+3,2026-10-22,Celje,2,2,Salzburg,
+3,2026-10-22,Olympiacos,1,0,Sparta Praha,
+3,2026-10-22,Omonia,1,4,Benfica,
+3,2026-10-22,Hoffenheim,3,0,Lyon,
+4,2026-11-04,Rennes,0,0,Olympiacos,
+4,2026-11-05,Milan,0,2,Ferencváros,
+4,2026-11-05,Sparta Praha,1,3,Bournemouth,
+4,2026-11-05,Crystal Palace,1,1,Hoffenheim,
+4,2026-11-05,Lillestrøm,0,1,Viktoria Plzeň,
+4,2026-11-05,N.E.C. Nijmegen,3,1,Omonia,
+4,2026-11-05,Levski Sofia,1,0,Jagiellonia,
+4,2026-11-05,Real Sociedad,1,1,Lyon,
+4,2026-11-05,Anderlecht,2,0,Salzburg,
+4,2026-11-05,AZ Alkmaar,1,2,Juventus,
+4,2026-11-05,Leverkusen,0,1,Marseille,
+4,2026-11-05,Celtic,3,2,Beşiktaş,
+4,2026-11-05,Hapoel Beer-Sheva,0,2,OFI Crete,
+4,2026-11-05,Celta,1,2,Union SG,
+4,2026-11-05,Torreense,3,2,Ararat-Armenia,
+4,2026-11-05,Sturm Graz,2,3,Celje,
+4,2026-11-05,Benfica,3,1,Lech Poznań,
+4,2026-11-05,Sunderland,0,2,GNK Dinamo,
+5,2026-11-26,Beşiktaş,,,Hapoel Beer-Sheva,17:45
+5,2026-11-26,Salzburg,,,Ararat-Armenia,17:45
+5,2026-11-26,Viktoria Plzeň,,,Benfica,17:45
+5,2026-11-26,GNK Dinamo,,,Leverkusen,17:45
+5,2026-11-26,Olympiacos,,,Milan,17:45
+5,2026-11-26,Marseille,,,Levski Sofia,17:45
+5,2026-11-26,Union SG,,,Lech Poznań,17:45
+5,2026-11-26,Celta,,,Bournemouth,17:45
+5,2026-11-26,Ferencváros,,,Celje,17:45
+5,2026-11-26,Sparta Praha,,,AZ Alkmaar,20:00
+5,2026-11-26,Crystal Palace,,,Real Sociedad,20:00
+5,2026-11-26,Juventus,,,Omonia,20:00
+5,2026-11-26,N.E.C. Nijmegen,,,Rennes,20:00
+5,2026-11-26,OFI Crete,,,Anderlecht,20:00
+5,2026-11-26,Lyon,,,Lillestrøm,20:00
+5,2026-11-26,Torreense,,,Celtic,20:00
+5,2026-11-26,Sunderland,,,Jagiellonia,20:00
+5,2026-11-26,Hoffenheim,,,Sturm Graz,20:00
