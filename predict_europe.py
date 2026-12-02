@@ -30,7 +30,7 @@ inv = {v: k for k, v in EL_MAP.items()}
 data = json.load(open('dashboard_data.json'))
 data['comps'] = [c for c in data['comps'] if c['id'] not in ('ucl', 'uel')]
 for cid, name in [('ucl', 'Champions League'), ('uel', 'Europa League')]:
-    f = fx[(fx.comp == name) & (fx.date >= ASOF) & (fx.date < ASOF + pd.Timedelta(days=8))].sort_values(['date', 'time'])
+    f = fx[(fx.comp == name) & (fx.date >= ASOF) & (fx.date < ASOF + pd.Timedelta(days=10))].sort_values(['date', 'time'])
     teams = sorted(set(fx[fx.comp == name].home) | set(fx[fx.comp == name].away) | set(d[d.comp == ('CL' if cid == 'ucl' else 'EL')].pipe(lambda x: list(x.home) + list(x.away))))
     out = []
     for r in f.itertuples():

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:          # "Run workflow" button for a manual refresh
   push:
     branches: [main]
-    paths-ignore: ['data/**', 'backtest.json', 'README.md']
+    paths-ignore: ['backtest.json', 'README.md', 'EL_UPDATE.md']
 
 permissions:
   contents: write

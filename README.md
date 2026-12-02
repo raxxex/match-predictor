@@ -18,6 +18,6 @@ Football match probabilities (win/draw/win, double chance, over/under, both team
 ## Coverage
 
 Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Brasileirão and the Champions League are all automatic, through the free football-data.org plan.
-The Europa League is **not** on the free plan, so its results and fixtures live in `data/el_2026.csv` and are updated by hand.
+The Europa League is **not** on the free plan. Its results and fixtures live in `data/el_2026.csv`, kept current by a scheduled Claude task that follows `EL_UPDATE.md` (twice a week) and checks itself with `check_el.py`.
 
 Probabilities aren't a guarantee, and bookmakers add a margin, so check value against real odds before betting.

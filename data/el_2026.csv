@@ -71,21 +71,39 @@ md,date,home,hg,ag,away,time
 4,2026-11-05,Sturm Graz,2,3,Celje,
 4,2026-11-05,Benfica,3,1,Lech Poznań,
 4,2026-11-05,Sunderland,0,2,GNK Dinamo,
-5,2026-11-26,Beşiktaş,,,Hapoel Beer-Sheva,17:45
-5,2026-11-26,Salzburg,,,Ararat-Armenia,17:45
-5,2026-11-26,Viktoria Plzeň,,,Benfica,17:45
-5,2026-11-26,GNK Dinamo,,,Leverkusen,17:45
-5,2026-11-26,Olympiacos,,,Milan,17:45
-5,2026-11-26,Marseille,,,Levski Sofia,17:45
-5,2026-11-26,Union SG,,,Lech Poznań,17:45
-5,2026-11-26,Celta,,,Bournemouth,17:45
-5,2026-11-26,Ferencváros,,,Celje,17:45
-5,2026-11-26,Sparta Praha,,,AZ Alkmaar,20:00
-5,2026-11-26,Crystal Palace,,,Real Sociedad,20:00
-5,2026-11-26,Juventus,,,Omonia,20:00
-5,2026-11-26,N.E.C. Nijmegen,,,Rennes,20:00
-5,2026-11-26,OFI Crete,,,Anderlecht,20:00
-5,2026-11-26,Lyon,,,Lillestrøm,20:00
-5,2026-11-26,Torreense,,,Celtic,20:00
-5,2026-11-26,Sunderland,,,Jagiellonia,20:00
-5,2026-11-26,Hoffenheim,,,Sturm Graz,20:00
+5,2026-11-26,Beşiktaş,2,1,Hapoel Beer-Sheva,17:45
+5,2026-11-26,Salzburg,2,0,Ararat-Armenia,17:45
+5,2026-11-26,Viktoria Plzeň,4,0,Benfica,17:45
+5,2026-11-26,GNK Dinamo,0,2,Leverkusen,17:45
+5,2026-11-26,Olympiacos,2,4,Milan,17:45
+5,2026-11-26,Marseille,1,0,Levski Sofia,17:45
+5,2026-11-26,Union SG,2,2,Lech Poznań,17:45
+5,2026-11-26,Celta,1,2,Bournemouth,17:45
+5,2026-11-26,Ferencváros,0,0,Celje,17:45
+5,2026-11-26,Sparta Praha,2,4,AZ Alkmaar,20:00
+5,2026-11-26,Crystal Palace,2,1,Real Sociedad,20:00
+5,2026-11-26,Juventus,4,1,Omonia,20:00
+5,2026-11-26,N.E.C. Nijmegen,3,1,Rennes,20:00
+5,2026-11-26,OFI Crete,1,3,Anderlecht,20:00
+5,2026-11-26,Lyon,0,0,Lillestrøm,20:00
+5,2026-11-26,Torreense,1,2,Celtic,20:00
+5,2026-11-26,Sunderland,1,1,Jagiellonia,20:00
+5,2026-11-26,Hoffenheim,3,1,Sturm Graz,20:00
+6,2026-12-10,AZ Alkmaar,,,Sturm Graz,17:45
+6,2026-12-10,Ararat-Armenia,,,N.E.C. Nijmegen,17:45
+6,2026-12-10,Hapoel Beer-Sheva,,,Juventus,17:45
+6,2026-12-10,Jagiellonia,,,Crystal Palace,17:45
+6,2026-12-10,Marseille,,,Celta,17:45
+6,2026-12-10,Omonia,,,Celtic,17:45
+6,2026-12-10,Anderlecht,,,Hoffenheim,17:45
+6,2026-12-10,Rennes,,,GNK Dinamo,17:45
+6,2026-12-10,Celje,,,Olympiacos,17:45
+6,2026-12-10,Milan,,,Sunderland,20:00
+6,2026-12-10,Bournemouth,,,Viktoria Plzeň,20:00
+6,2026-12-10,Leverkusen,,,Beşiktaş,20:00
+6,2026-12-10,Salzburg,,,Sparta Praha,20:00
+6,2026-12-10,Lech Poznań,,,Ferencváros,20:00
+6,2026-12-10,Lyon,,,Union SG,20:00
+6,2026-12-10,Levski Sofia,,,Lillestrøm,20:00
+6,2026-12-10,Real Sociedad,,,Torreense,20:00
+6,2026-12-10,Benfica,,,OFI Crete,20:00
