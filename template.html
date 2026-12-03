@@ -79,6 +79,7 @@ section{animation:rise .35s cubic-bezier(.2,.8,.2,1)}
 .fxhead{padding:14px 16px 16px;cursor:pointer}
 .fxmeta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-bottom:12px;flex-wrap:wrap}
 .fxmeta .when{color:var(--text);font-weight:600}
+.live{color:var(--rose);font-weight:700;letter-spacing:.02em;animation:pulse2 1.6s infinite}@keyframes pulse2{50%{opacity:.45}}
 .matchup{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .team{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;min-width:0}
 .crest{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;letter-spacing:-.02em;
@@ -459,7 +460,7 @@ const MK_LABEL = {H:'Home win',D:'Draw',A:'Away win',HD:'1X (home or draw)',DA:'
  'O0.5':'Over 0.5','O1.5':'Over 1.5','O2.5':'Over 2.5','O3.5':'Over 3.5','O4.5':'Over 4.5',
  'U0.5':'Under 0.5','U1.5':'Under 1.5','U2.5':'Under 2.5','U3.5':'Under 3.5','U4.5':'Under 4.5',BTTS:'Both teams score',NBTTS:'BTTS: No'};
 const PICKABLE = ['H','D','A','HD','DA','HA','O1.5','U1.5','O2.5','U2.5','O3.5','U3.5','BTTS','NBTTS'];
-let comp = (DATA.comps.find(c=>c.fixtures.length)||DATA.comps[0]).id, view = 'fixtures', slip = []; const openFx = new Set();
+let comp = (DATA.comps.find(c=>c.fixtures.some(f=>Date.parse(f.date+'T'+((f.time||'').match(/\d{1,2}:\d{2}/)||['12:00'])[0].padStart(5,'0')+':00Z')+72e5>Date.now()))||DATA.comps[0]).id, view = 'fixtures', slip = []; const openFx = new Set();
 try{ slip = JSON.parse(localStorage.getItem('mp_slip')||'[]'); }catch(e){}
 const saveSlip = ()=>{ try{localStorage.setItem('mp_slip',JSON.stringify(slip))}catch(e){} };
 const C = id => DATA.comps.find(c=>c.id===id);
@@ -496,7 +497,9 @@ function bestPick(p){ const q=full(p); let best=null;
 
 // ----- rendering -----
 function renderTabs(){
-  document.getElementById('tabs').innerHTML = DATA.comps.map(c=>`<button class="tab ${c.id===comp?'on':''}" data-c="${c.id}">${esc(c.name)}<span>${c.fixtures.length}</span></button>`).join('');
+  const now=Date.now(), up=c=>c.fixtures.filter(f=>kickoff(f)+120*6e4>now).length;
+  const list=DATA.comps.filter(c=>up(c)>0||c.id===comp);
+  document.getElementById('tabs').innerHTML = (list.length?list:DATA.comps).map(c=>`<button class="tab ${c.id===comp?'on':''}" data-c="${c.id}">${esc(c.name)}<span>${up(c)}</span></button>`).join('');
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{comp=b.dataset.c;render()});
 }
 function formHTML(f){return f?`<span class="form">${[...f].map(x=>`<i class="${x}">${x}</i>`).join('')}</span>`:''}
@@ -525,7 +528,7 @@ function fixtureCard(c,f,i){
   const col=(cls,lab,v)=>`<div class="pcol ${cls} ${v===mx?'best':''}"><div class="fill" style="height:${(v*100).toFixed(0)}%"></div><div class="lab">${lab}</div><div class="val mono">${pct(v)}</div></div>`;
   const ko=kickoff(f);
   return `<div class="fx ${openFx.has(id)?'open':''}" data-id="${id}"><div class="fxhead">
-    <div class="fxmeta"><span class="when">${fmtKo(ko)}</span><span>·</span><span>${esc(f.round)}</span><span class="conf ${p.conf}">${p.conf} data</span></div>
+    <div class="fxmeta">${ko<=Date.now()?'<span class="live">● Live</span>':''}<span class="when">${fmtKo(ko)}</span><span>·</span><span>${esc(f.round)}</span><span class="conf ${p.conf}">${p.conf} data</span></div>
     <div class="matchup">
       <div class="team">${crest(f.home)}<span class="tn">${esc(short(f.home))}</span>${formHTML(f.form_h)}</div>
       <div class="vs">VS</div>
@@ -540,7 +543,10 @@ function labelFor(k,f){ if(k==='H')return short(f.home)+' win'; if(k==='A')retur
 function renderFixtures(){
   const c=C(comp);
   document.getElementById('stale').innerHTML = `<div class="note ${c.stale?'':'info'}"><b>Data through ${c.data_through}.</b> ${esc(c.stale_note)}</div>`;
-  document.getElementById('fxlist').innerHTML = c.fixtures.length ? c.fixtures.map((f,i)=>fixtureCard(c,f,i)).join('') : '<div class="empty">No fixtures in the next two weeks.</div>';
+  const now=Date.now();
+  // hide games that have finished (kick-off + 2h); games in progress stay, marked Live
+  const vis=c.fixtures.map((f,i)=>[f,i]).filter(([f])=>kickoff(f)+120*6e4>now);
+  document.getElementById('fxlist').innerHTML = vis.length ? vis.map(([f,i])=>fixtureCard(c,f,i)).join('') : '<div class="tp-empty"><b>No upcoming games</b>Nothing scheduled in this competition for the next two weeks.</div>';
   document.querySelectorAll('.fxhead').forEach(h=>h.onclick=()=>{const el=h.parentElement,id=el.dataset.id;el.classList.toggle('open');el.classList.contains('open')?openFx.add(id):openFx.delete(id);});
   bindAdds(document.getElementById('fxlist'));
 }
@@ -949,6 +955,8 @@ const lc=document.getElementById('lc'),lm=document.getElementById('lm'),lk=docum
 const chS=document.getElementById('chS'),chT=document.getElementById('chT'),chO=document.getElementById('chO'),chL=document.getElementById('chL');
 [chS,chT,chO,chL].forEach(el=>el.addEventListener('change',()=>{if(chProg&&el===chS){chProg=null;saveCh()}rerunChallenge()}));
 document.getElementById('chRun').onclick=rerunChallenge;
+setInterval(()=>{if(!document.hidden&&!slipEl.classList.contains('open'))render()},5*60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 const startV=(location.hash||'').slice(1);
 if(['fixtures','finder','ladder','custom','compound','record'].includes(startV))setView(startV);else render();
 </script>
