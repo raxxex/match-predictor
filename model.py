@@ -59,7 +59,7 @@ def load_league(code):
                 fixtures.append(dict(date=m['date'], time=m.get('time', ''), round=m.get('round', ''), home=h, away=a))
     d = pd.DataFrame(rows); d['date'] = pd.to_datetime(d.date)
     d['neutral'] = False; d['tw'] = 1.0
-    fx = pd.DataFrame(fixtures); fx['date'] = pd.to_datetime(fx.date)
+    fx = pd.DataFrame(fixtures, columns=['date', 'time', 'round', 'home', 'away']); fx['date'] = pd.to_datetime(fx.date)  # may be empty (season over)
     d.attrs['fresh_source'] = bool(fd_files)
     return d.sort_values('date').reset_index(drop=True), fx
 

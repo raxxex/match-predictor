@@ -69,17 +69,20 @@ comps.append(dict(id='intl', name='International (Nations League)', data_through
                   fixtures=fx))
 
 for code, nm in [('en.1', 'Premier League'), ('es.1', 'La Liga'), ('de.1', 'Bundesliga'), ('it.1', 'Serie A'), ('fr.1', 'Ligue 1'), ('bra.1', 'Brasileirão')]:
-    d, f = load_league(code)
-    m = Model(half_life_days=240, ridge=1.5).fit(d, ASOF)
-    up = f[(f.date >= ASOF) & (f.date < ASOF + pd.Timedelta(days=15))]
-    fxl = [dict(date=r.date.strftime('%Y-%m-%d'), time=r.time, round=r.round, home=r.home, away=r.away,
-                form_h=form(d, r.home), form_a=form(d, r.away),
-                p=pack_markets(m, r.home, r.away, False, confidence(m, r.home, r.away))) for r in up.itertuples()]
-    comps.append(dict(id=code, name=nm, data_through=d.date.max().strftime('%Y-%m-%d'), stale=bool((ASOF - d.date.max()).days > 10),
-                      stale_note=('Live results from football-data.org.' if d.attrs.get('fresh_source') and (ASOF - d.date.max()).days <= 10
-                                  else f'Results only go up to {d.date.max():%d %b %Y}. Form since then is not reflected, so treat these with extra caution.'),
-                      mu=float(m.mu), ha=float(m.ha), rho=float(m.rho), neutral_option=False,
-                      ratings=ratings(m), fixtures=fxl))
+  try:
+      d, f = load_league(code)
+      m = Model(half_life_days=240, ridge=1.5).fit(d, ASOF)
+      up = f[(f.date >= ASOF) & (f.date < ASOF + pd.Timedelta(days=15))]
+      fxl = [dict(date=r.date.strftime('%Y-%m-%d'), time=r.time, round=r.round, home=r.home, away=r.away,
+                  form_h=form(d, r.home), form_a=form(d, r.away),
+                  p=pack_markets(m, r.home, r.away, False, confidence(m, r.home, r.away))) for r in up.itertuples()]
+      comps.append(dict(id=code, name=nm, data_through=d.date.max().strftime('%Y-%m-%d'), stale=bool((ASOF - d.date.max()).days > 10),
+                        stale_note=('Live results from football-data.org.' if d.attrs.get('fresh_source') and (ASOF - d.date.max()).days <= 10
+                                    else f'Results only go up to {d.date.max():%d %b %Y}. Form since then is not reflected, so treat these with extra caution.'),
+                        mu=float(m.mu), ha=float(m.ha), rho=float(m.rho), neutral_option=False,
+                        ratings=ratings(m), fixtures=fxl))
+  except Exception as e:  # one competition failing must not break the whole site
+    print(f'skipping {nm}: {e}')
 
 bt = json.load(open('backtest.json'))
 out = dict(generated=ASOF.strftime('%Y-%m-%d'), comps=comps, backtest=bt)

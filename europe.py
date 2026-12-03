@@ -51,7 +51,7 @@ def load_all():
     d = d.drop_duplicates(subset=['date', 'home', 'away']).sort_values('date').reset_index(drop=True)
     missing = (set(d.home) | set(d.away)) - set(country)
     for t in missing: country[t] = 'Other'
-    fx = pd.DataFrame(fixtures); fx['date'] = pd.to_datetime(fx.date)
+    fx = pd.DataFrame(fixtures, columns=['comp', 'date', 'time', 'home', 'away', 'el_name']); fx['date'] = pd.to_datetime(fx.date)
     return d, country, fx
 
 
